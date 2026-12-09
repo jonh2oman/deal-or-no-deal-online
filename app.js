@@ -979,13 +979,13 @@ class GameController {
 
       const remainingInRound = this.casesToOpenThisRound - this.casesOpenedThisRound;
       const isHighValue = targetCase.prize.numValue >= 10;
+      let continueBtnText = "CONTINUE GAME ➡️";
       let statusNote = "";
-      let continueBtnText = "CONTINUE GAME ✈️";
 
       if (remainingInRound > 0) {
         this.pendingNextStep = 'CONTINUE';
         statusNote = `Eliminated from the board! Open ${remainingInRound} more case${remainingInRound > 1 ? 's' : ''} in Round ${this.currentRoundIndex + 1}.`;
-        continueBtnText = "CONTINUE GAME ✈️";
+        continueBtnText = "CONTINUE GAME ➡️";
 
         this.updateStatusBanner(
           `REVEALED: ${targetCase.prize.name}!`,
@@ -1173,6 +1173,22 @@ class GameController {
     this.broadcastState();
   }
 
+  getThemeIcon() {
+    const icons = {
+      christmas: '🎄',
+      halloween: '🎃',
+      'new-years': '🎆',
+      'golden-sunset': '🌅',
+      'night-radar': '📡',
+      'crimson-vip': '🍷',
+      'neon-cyber': '🔮',
+      'emerald-gala': '💎',
+      'midnight-amethyst': '🌌',
+      'runway-blue': '🏆'
+    };
+    return icons[this.theme] || '🏆';
+  }
+
   finishGameWithReveal(didSwap) {
     this.gameState = 'GAME_OVER';
 
@@ -1181,17 +1197,19 @@ class GameController {
 
     const winningCase = didSwap ? otherCase : playerCase;
     const losingCase = didSwap ? playerCase : otherCase;
+    const eventName = (this.branding && this.branding.eventTitle) ? this.branding.eventTitle.trim() : 'Deal or No Deal';
+    const itemWord = (this.theme === 'christmas' && this.christmasCaseStyle === 'presents') ? 'Present' : 'Case';
 
     sounds.playFanfare();
     this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'fanfare' });
     startConfetti();
 
     this.showResultModal({
-      icon: '✈️',
+      icon: this.getThemeIcon(),
       title: didSwap ? `SWAPPED & WON!` : `KEPT CASE #${playerCase.number}!`,
-      subtitle: `Festival of Flight Final Briefcase Reveal!`,
+      subtitle: `${eventName} Final ${itemWord} Reveal!`,
       prizeValue: winningCase.prize.name,
-      caseInfo: `The other case (#${losingCase.number}) contained: ${losingCase.prize.name}`
+      caseInfo: `The other ${itemWord.toLowerCase()} (#${losingCase.number}) contained: ${losingCase.prize.name}`
     });
     this.broadcastState();
   }

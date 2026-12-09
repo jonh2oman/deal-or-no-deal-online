@@ -11,6 +11,7 @@ class MobilePeerManager {
     this.peerId = null;
     this.hostPeerId = null;
     this.connections = [];
+    this.activePlayerPeerId = null;
     this.buzzLocked = false;
     this.buzzQueue = [];
     this.votes = { deal: 0, noDeal: 0, total: 0 };
@@ -92,6 +93,10 @@ class MobilePeerManager {
             this.onFinalSubmitCallback(data);
           }
         } else if (data.type === 'REQUEST_STATE' || data.type === 'PLAYER_ACTION') {
+          if (data.type === 'REQUEST_STATE' && data.deviceName) {
+            conn.deviceName = String(data.deviceName).slice(0, 24);
+            this.notifyConnectionsChange();
+          }
           if (this.onRequestStateCallback) {
             this.onRequestStateCallback(data, conn);
           }
@@ -100,6 +105,9 @@ class MobilePeerManager {
 
       conn.on('close', () => {
         this.connections = this.connections.filter(c => c !== conn);
+        if (this.activePlayerPeerId === conn.peer) {
+          this.activePlayerPeerId = null;
+        }
         this.notifyConnectionsChange();
       });
     });
@@ -127,6 +135,18 @@ class MobilePeerManager {
     this.connections.forEach(c => {
       if (c.open) c.send({ type: 'INIT_GAME_INFO', gameTitle, playersList });
     });
+  }
+
+  getConnectedDevices() {
+    return this.connections.map((c, idx) => ({
+      peerId: c.peer,
+      label: c.deviceName ? `${c.deviceName} (${c.peer.slice(-4)})` : `Phone #${idx + 1} (${c.peer.slice(-4)})`,
+      isActive: c.peer === this.activePlayerPeerId
+    }));
+  }
+
+  setActivePlayerPeerId(peerId) {
+    this.activePlayerPeerId = peerId || null;
   }
 
   notifyConnectionsChange() {

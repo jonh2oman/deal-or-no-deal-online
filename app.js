@@ -131,10 +131,11 @@ class GameController {
               conn.send({ type: 'STATE_UPDATE', state: this.buildState ? this.buildState() : {} });
             }
           } else if (data.type === 'PLAYER_ACTION') {
-            this.handleMobilePlayerAction(data);
+            this.handleMobilePlayerAction(data, conn);
           }
         }
       );
+      mobilePeerManager.onConnectionsChangeCallback = () => this.refreshConnectedDevicesDropdown();
       mobilePeerManager.setMobileTarget('deal-mobile-spectator.html', true);
     }
   }
@@ -310,6 +311,7 @@ class GameController {
       spectatorBtn: document.getElementById('spectator-btn'),
       resetBuzzersBtn: document.getElementById('reset-buzzers-btn'),
       allowMobilePlayerToggle: document.getElementById('allow-mobile-player-toggle'),
+      activePlayerDeviceSelect: document.getElementById('active-player-device-select'),
       undoBtn: document.getElementById('undo-btn'),
       resetBtn: document.getElementById('reset-btn')
     };
@@ -534,6 +536,15 @@ class GameController {
       this.elements.allowMobilePlayerToggle.checked = this.allowMobilePlayerControl;
       this.elements.allowMobilePlayerToggle.addEventListener('change', (e) => {
         this.allowMobilePlayerControl = !!e.target.checked;
+        this.broadcastState();
+      });
+    }
+
+    if (this.elements.activePlayerDeviceSelect) {
+      this.elements.activePlayerDeviceSelect.addEventListener('change', (e) => {
+        if (typeof mobilePeerManager !== 'undefined') {
+          mobilePeerManager.setActivePlayerPeerId(e.target.value || null);
+        }
         this.broadcastState();
       });
     }
@@ -1139,8 +1150,24 @@ class GameController {
     this.elements.resultModal.classList.remove('hidden');
   }
 
-  handleMobilePlayerAction(data) {
+  refreshConnectedDevicesDropdown() {
+    const sel = this.elements ? this.elements.activePlayerDeviceSelect : null;
+    if (!sel || typeof mobilePeerManager === 'undefined') return;
+    const devices = mobilePeerManager.getConnectedDevices();
+    if (devices.length === 0) {
+      sel.innerHTML = `<option value="">-- No Phones Connected (Spectators Only) --</option>`;
+      return;
+    }
+    const activeId = mobilePeerManager.activePlayerPeerId || '';
+    sel.innerHTML = `<option value="">-- None (All Spectators) --</option>` +
+      devices.map(d => `<option value="${d.peerId}" ${d.peerId === activeId ? 'selected' : ''}>📱 ${d.label}</option>`).join('');
+  }
+
+  handleMobilePlayerAction(data, conn) {
     if (!this.allowMobilePlayerControl || !data) return;
+    if (typeof mobilePeerManager === 'undefined' || !conn || conn.peer !== mobilePeerManager.activePlayerPeerId) {
+      return;
+    }
     const action = data.action;
     if (action === 'SELECT_CASE') {
       const revealOpen = this.elements.caseRevealModal && !this.elements.caseRevealModal.classList.contains('hidden');
@@ -1190,6 +1217,7 @@ class GameController {
       revealData: this.revealData,
       offerBroadcasted: this.offerBroadcasted,
       allowMobilePlayerControl: this.allowMobilePlayerControl,
+      activePlayerPeerId: (typeof mobilePeerManager !== 'undefined') ? mobilePeerManager.activePlayerPeerId : null,
       theme: this.theme,
       christmasCaseStyle: this.christmasCaseStyle,
       branding: this.branding

@@ -7,6 +7,9 @@ class MobileDealSpectator {
   constructor() {
     this.clockDisplay = document.getElementById('brand-title');
     this.mobileStatus = document.getElementById('mobile-status');
+    this.mobileRoleBadge = document.getElementById('mobile-role-badge');
+    this.mobileDeviceNameInput = document.getElementById('mobile-device-name');
+    this.mobileSetNameBtn = document.getElementById('mobile-set-name-btn');
     this.mobileOfferBanner = document.getElementById('mobile-offer-banner');
     this.mobileOfferAmount = document.getElementById('mobile-offer-amount');
     this.mobileSealedCase = document.getElementById('mobile-sealed-case');
@@ -58,6 +61,14 @@ class MobileDealSpectator {
     if (this.mobileSwapBtn) {
       this.mobileSwapBtn.addEventListener('click', () => this.sendPlayerAction('SWAP_CASE'));
     }
+    if (this.mobileSetNameBtn && this.mobileDeviceNameInput) {
+      this.mobileSetNameBtn.addEventListener('click', () => {
+        const name = this.mobileDeviceNameInput.value.trim();
+        if (name && this.conn && this.conn.open) {
+          this.conn.send({ type: 'REQUEST_STATE', deviceName: name });
+        }
+      });
+    }
   }
 
   sendPlayerAction(action, extra = {}) {
@@ -75,9 +86,10 @@ class MobileDealSpectator {
       this.peer.on('open', () => {
         this.conn = this.peer.connect(this.hostId);
         this.conn.on('open', () => {
-          if (this.mobileStatus) this.mobileStatus.textContent = 'CONNECTED — LIVE';
-          // Request current state immediately
-          this.conn.send({ type: 'REQUEST_STATE' });
+          const shortId = this.peer && this.peer.id ? ` (${this.peer.id.slice(-4)})` : '';
+          if (this.mobileStatus) this.mobileStatus.textContent = `CONNECTED — LIVE${shortId}`;
+          const savedName = this.mobileDeviceNameInput ? this.mobileDeviceNameInput.value.trim() : '';
+          this.conn.send({ type: 'REQUEST_STATE', deviceName: savedName || undefined });
         });
         this.conn.on('data', (data) => {
           if (!data) return;
@@ -110,7 +122,18 @@ class MobileDealSpectator {
   renderState(state) {
     if (!state) return;
     this.lastState = state;
-    const canControl = !!state.allowMobilePlayerControl && !!(this.conn && this.conn.open);
+    const isMyDeviceSelected = !!(this.peer && this.peer.id && state.activePlayerPeerId === this.peer.id);
+    const canControl = !!state.allowMobilePlayerControl && !!(this.conn && this.conn.open) && isMyDeviceSelected;
+
+    if (this.mobileRoleBadge) {
+      if (canControl) {
+        this.mobileRoleBadge.textContent = '🎮 YOU ARE THE CONTESTANT (TAP TO PLAY)';
+        this.mobileRoleBadge.style.color = '#34d399';
+      } else {
+        this.mobileRoleBadge.textContent = '📺 SPECTATOR VIEW (READ-ONLY)';
+        this.mobileRoleBadge.style.color = '#94a3b8';
+      }
+    }
 
     if (state.branding && this.clockDisplay) {
       this.clockDisplay.textContent = `🧳 ${state.branding.eventTitle || 'DEAL OR NO DEAL'}`;

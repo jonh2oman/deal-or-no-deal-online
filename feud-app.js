@@ -377,6 +377,24 @@ class FeudController {
       closeQrBtn.addEventListener('click', () => qrModal.classList.add('hidden'));
     }
 
+    const editContentBtn = document.getElementById('edit-content-btn');
+    if (editContentBtn && typeof ContentPackEditor !== 'undefined') {
+      editContentBtn.addEventListener('click', () => {
+        ContentPackEditor.open({
+          title: '👨‍👩‍👧‍👦 Edit Family Feud Questions',
+          storageKey: 'feud_questions_v1',
+          currentData: this.questions,
+          defaultData: PRESET_FEUD_QUESTIONS,
+          onApply: (updated) => {
+            this.questions = updated;
+            this.renderQuestionList();
+            this.loadQuestion(0);
+            this.broadcastState();
+          }
+        });
+      });
+    }
+
     if (resetBuzzersBtn) {
       resetBuzzersBtn.addEventListener('click', () => {
         sounds.playSelect();

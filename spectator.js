@@ -56,6 +56,7 @@ class SpectatorController {
       bankerOfferDisplay: document.getElementById('banker-offer-display'),
       bankerPhysicalDisplay: document.getElementById('banker-physical-display'),
       bankerEvMeta: document.getElementById('banker-ev-meta'),
+      spectatorAudienceVoteBar: document.getElementById('spectator-audience-vote-bar'),
 
       swapModal: document.getElementById('swap-modal'),
       swapPlayerCaseNum: document.getElementById('swap-player-case-num'),
@@ -302,6 +303,15 @@ class SpectatorController {
 
         this.elements.bankerOfferDisplay.textContent = state.currentOffer.formattedOffer;
         this.elements.bankerEvMeta.textContent = `Board Average EV: $${state.currentOffer.ev}`;
+        if (this.elements.spectatorAudienceVoteBar) {
+          const v = state.audienceVoteData;
+          if (v && v.total > 0) {
+            this.elements.spectatorAudienceVoteBar.textContent = `👥 CROWD VOTE: 🤝 ${v.dealPct}% DEAL  |  🚫 ${v.noDealPct}% NO DEAL (${v.total} Votes)`;
+            this.elements.spectatorAudienceVoteBar.classList.remove('hidden');
+          } else {
+            this.elements.spectatorAudienceVoteBar.classList.add('hidden');
+          }
+        }
       }
       this.elements.bankerModal.classList.remove('hidden');
     } else {

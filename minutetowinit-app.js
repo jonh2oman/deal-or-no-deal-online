@@ -27,6 +27,15 @@ class MinuteToWinItController {
     this.renderChallengeSelect();
     this.renderChallenge();
 
+    let initialTheme = 'runway-blue';
+    try {
+      const savedBranding = JSON.parse(localStorage.getItem('gander_deal_branding') || '{}');
+      if (savedBranding.defaultTheme) initialTheme = savedBranding.defaultTheme;
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.setAttribute('data-theme', initialTheme);
+    if (this.themeSelect) this.themeSelect.value = initialTheme;
+
     if (typeof mobilePeerManager !== 'undefined') {
       mobilePeerManager.initHost(
         () => { sounds.playBuzzer(); },

@@ -136,9 +136,31 @@
     const voteGrid = document.getElementById('vote-grid');
     const votedCard = document.getElementById('voted-card');
 
+    let wakeLock = null;
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('pointerdown', requestWakeLock, { once: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+
     const peer = new Peer();
-    peer.on('open', (id) => {
+    let reconnectTimer = null;
+    function connectVoteHost() {
+      if (peer.destroyed) return;
       conn = peer.connect(hostPeerId);
+      conn.on('open', () => {
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      });
+      conn.on('close', () => {
+        if (!reconnectTimer) {
+          reconnectTimer = setTimeout(() => { reconnectTimer = null; connectVoteHost(); }, 2500);
+        }
+      });
       conn.on('data', (data) => {
         if (!data) return;
         if (data.type === 'THEME_UPDATE' && data.theme) {
@@ -172,7 +194,8 @@
           votedCard.classList.add('hidden');
         }
       });
-    });
+    }
+    peer.on('open', () => connectVoteHost());
 
     const dealBtn = document.getElementById('vote-deal-btn');
     const noDealBtn = document.getElementById('vote-nodeal-btn');

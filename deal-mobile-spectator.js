@@ -20,10 +20,15 @@ class MobileDealSpectator {
     this.mobileDealActions = document.getElementById('mobile-deal-actions');
     this.mobileDealBtn = document.getElementById('mobile-deal-btn');
     this.mobileNoDealBtn = document.getElementById('mobile-nodeal-btn');
+    this.mobileAudienceVoteBox = document.getElementById('mobile-audience-vote-box');
+    this.mobileAudienceVoteLabel = document.getElementById('mobile-audience-vote-label');
+    this.mobileVoteDealBtn = document.getElementById('mobile-vote-deal-btn');
+    this.mobileVoteNoDealBtn = document.getElementById('mobile-vote-nodeal-btn');
+    this.hasVotedOffer = false;
     this.mobileRevealBanner = document.getElementById('mobile-reveal-banner');
     this.mobileRevealTitle = document.getElementById('mobile-reveal-title');
     this.mobileRevealValue = document.getElementById('mobile-reveal-value');
-    this.mobileContinueBtn = document.getElementById('mobile-continue-btn');
+    this.mobileRevealWaitNote = document.getElementById('mobile-reveal-wait-note');
     this.mobileSwapBanner = document.getElementById('mobile-swap-banner');
     this.mobileKeepBtn = document.getElementById('mobile-keep-btn');
     this.mobileSwapBtn = document.getElementById('mobile-swap-btn');
@@ -44,6 +49,7 @@ class MobileDealSpectator {
     }
 
     this.bindControls();
+    this.setupWakeLock();
 
     if (this.hostId) {
       this.connectToPeer();
@@ -59,14 +65,17 @@ class MobileDealSpectator {
     if (this.mobileNoDealBtn) {
       this.mobileNoDealBtn.addEventListener('click', () => this.sendPlayerAction('NO_DEAL'));
     }
-    if (this.mobileContinueBtn) {
-      this.mobileContinueBtn.addEventListener('click', () => this.sendPlayerAction('CONTINUE_REVEAL'));
-    }
     if (this.mobileKeepBtn) {
       this.mobileKeepBtn.addEventListener('click', () => this.sendPlayerAction('KEEP_CASE'));
     }
     if (this.mobileSwapBtn) {
       this.mobileSwapBtn.addEventListener('click', () => this.sendPlayerAction('SWAP_CASE'));
+    }
+    if (this.mobileVoteDealBtn) {
+      this.mobileVoteDealBtn.addEventListener('click', () => this.castAudienceVote('deal'));
+    }
+    if (this.mobileVoteNoDealBtn) {
+      this.mobileVoteNoDealBtn.addEventListener('click', () => this.castAudienceVote('nodeal'));
     }
     if (this.mobileSetNameBtn && this.mobileDeviceNameInput) {
       const submitName = () => {
@@ -97,38 +106,89 @@ class MobileDealSpectator {
     this.conn.send(Object.assign({ type: 'PLAYER_ACTION', action }, extra));
   }
 
+  castAudienceVote(vote) {
+    if (this.hasVotedOffer || !this.conn || !this.conn.open) return;
+    this.hasVotedOffer = true;
+    if (navigator.vibrate) navigator.vibrate(60);
+    this.conn.send({ type: 'VOTE', vote });
+    if (this.mobileVoteDealBtn) this.mobileVoteDealBtn.disabled = true;
+    if (this.mobileVoteNoDealBtn) this.mobileVoteNoDealBtn.disabled = true;
+    if (this.mobileAudienceVoteLabel) {
+      this.mobileAudienceVoteLabel.textContent = `✅ VOTED ${vote === 'deal' ? 'DEAL' : 'NO DEAL'}!`;
+    }
+  }
+
+  resetAudienceVote() {
+    this.hasVotedOffer = false;
+    if (this.mobileVoteDealBtn) this.mobileVoteDealBtn.disabled = false;
+    if (this.mobileVoteNoDealBtn) this.mobileVoteNoDealBtn.disabled = false;
+    if (this.mobileAudienceVoteLabel) {
+      this.mobileAudienceVoteLabel.textContent = '👥 CROWD VOTE: SHOULD THEY TAKE THE DEAL?';
+    }
+  }
+
+  setupWakeLock() {
+    const requestLock = async () => {
+      try {
+        if ('wakeLock' in navigator && !this.wakeLock) {
+          this.wakeLock = await navigator.wakeLock.request('screen');
+          this.wakeLock.addEventListener('release', () => { this.wakeLock = null; });
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('pointerdown', requestLock, { once: true, passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') requestLock();
+    });
+  }
+
   connectToPeer() {
     if (this.mobileStatus) this.mobileStatus.textContent = 'CONNECTING...';
+
+    const openConn = () => {
+      if (!this.peer || this.peer.destroyed) return;
+      this.conn = this.peer.connect(this.hostId);
+      this.conn.on('open', () => {
+        if (this.reconnectTimer) {
+          clearTimeout(this.reconnectTimer);
+          this.reconnectTimer = null;
+        }
+        const shortId = this.peer && this.peer.id ? ` (${this.peer.id.slice(-4)})` : '';
+        if (this.mobileStatus) this.mobileStatus.textContent = `CONNECTED — LIVE${shortId}`;
+        const savedName = this.mobileDeviceNameInput ? this.mobileDeviceNameInput.value.trim() : '';
+        this.conn.send({ type: 'REQUEST_STATE', deviceName: savedName || undefined });
+      });
+      this.conn.on('data', (data) => {
+        if (!data) return;
+        if (data.type === 'THEME_UPDATE' && data.theme) {
+          document.documentElement.setAttribute('data-theme', data.theme);
+          document.body.setAttribute('data-theme', data.theme);
+        } else if (data.type === 'RESET_VOTES') {
+          this.resetAudienceVote();
+        } else if (data.type === 'STATE_UPDATE' || data.type === 'SYNC_STATE') {
+          this.renderState(data.state);
+        }
+      });
+      this.conn.on('close', () => {
+        if (this.mobileStatus) this.mobileStatus.textContent = 'RECONNECTING...';
+        if (!this.reconnectTimer) {
+          this.reconnectTimer = setTimeout(() => {
+            this.reconnectTimer = null;
+            openConn();
+          }, 2500);
+        }
+      });
+      this.conn.on('error', () => {
+        if (this.mobileStatus) this.mobileStatus.textContent = 'CONNECTION ERROR — Retrying...';
+      });
+    };
 
     // Load PeerJS dynamically if not present
     const connectFn = () => {
       this.peer = new Peer();
-      this.peer.on('open', () => {
-        this.conn = this.peer.connect(this.hostId);
-        this.conn.on('open', () => {
-          const shortId = this.peer && this.peer.id ? ` (${this.peer.id.slice(-4)})` : '';
-          if (this.mobileStatus) this.mobileStatus.textContent = `CONNECTED — LIVE${shortId}`;
-          const savedName = this.mobileDeviceNameInput ? this.mobileDeviceNameInput.value.trim() : '';
-          this.conn.send({ type: 'REQUEST_STATE', deviceName: savedName || undefined });
-        });
-        this.conn.on('data', (data) => {
-          if (!data) return;
-          if (data.type === 'THEME_UPDATE' && data.theme) {
-            document.documentElement.setAttribute('data-theme', data.theme);
-            document.body.setAttribute('data-theme', data.theme);
-          } else if (data.type === 'STATE_UPDATE' || data.type === 'SYNC_STATE') {
-            this.renderState(data.state);
-          }
-        });
-        this.conn.on('close', () => {
-          if (this.mobileStatus) this.mobileStatus.textContent = 'DISCONNECTED — Refresh to reconnect';
-        });
-        this.conn.on('error', () => {
-          if (this.mobileStatus) this.mobileStatus.textContent = 'CONNECTION ERROR';
-        });
-      });
+      this.peer.on('open', openConn);
       this.peer.on('error', () => {
-        if (this.mobileStatus) this.mobileStatus.textContent = 'PEER ERROR — Refresh to retry';
+        if (this.mobileStatus) this.mobileStatus.textContent = 'PEER ERROR — Retrying...';
       });
     };
 
@@ -187,17 +247,24 @@ class MobileDealSpectator {
       if (this.mobileDealActions) {
         this.mobileDealActions.classList.toggle('hidden', !canControl);
       }
+      if (this.mobileAudienceVoteBox) {
+        this.mobileAudienceVoteBox.classList.toggle('hidden', canControl);
+      }
     } else {
       if (this.mobileOfferBanner) this.mobileOfferBanner.classList.add('hidden');
       if (this.mobileDealActions) this.mobileDealActions.classList.add('hidden');
+      if (this.mobileAudienceVoteBox) this.mobileAudienceVoteBox.classList.add('hidden');
+      this.resetAudienceVote();
     }
 
-    // Case Reveal Banner + Continue button
+    // Case Reveal Banner (Host gates Continue)
     if (state.revealData) {
       if (this.mobileRevealBanner) this.mobileRevealBanner.classList.remove('hidden');
       if (this.mobileRevealTitle) this.mobileRevealTitle.textContent = `BRIEFCASE #${state.revealData.caseNum} REVEALED`;
       if (this.mobileRevealValue) this.mobileRevealValue.textContent = state.revealData.prizeName || '';
-      if (this.mobileContinueBtn) this.mobileContinueBtn.classList.toggle('hidden', !canControl);
+      if (this.mobileRevealWaitNote) {
+        this.mobileRevealWaitNote.classList.toggle('hidden', !canControl);
+      }
     } else {
       if (this.mobileRevealBanner) this.mobileRevealBanner.classList.add('hidden');
     }

@@ -75,7 +75,9 @@ const DEFAULT_BRANDING = {
 
 class JeopardyController {
   constructor() {
-    this.board = JSON.parse(JSON.stringify(PRESET_JEOPARDY_BOARD));
+    this.board = typeof ContentPackEditor !== 'undefined'
+      ? ContentPackEditor.load('jeopardy_board_v1', PRESET_JEOPARDY_BOARD)
+      : JSON.parse(JSON.stringify(PRESET_JEOPARDY_BOARD));
     this.p1Name = "CONTESTANT 1";
     this.p2Name = "CONTESTANT 2";
     this.p3Name = "CONTESTANT 3";
@@ -300,6 +302,23 @@ class JeopardyController {
       closeQrBtn.addEventListener('click', () => qrModal.classList.add('hidden'));
     }
 
+    const editContentBtn = document.getElementById('edit-content-btn');
+    if (editContentBtn && typeof ContentPackEditor !== 'undefined') {
+      editContentBtn.addEventListener('click', () => {
+        ContentPackEditor.open({
+          title: '🧠 Edit Jeopardy! Board',
+          storageKey: 'jeopardy_board_v1',
+          currentData: this.board,
+          defaultData: PRESET_JEOPARDY_BOARD,
+          onApply: (updated) => {
+            this.board = updated;
+            this.renderBoard();
+            this.broadcastState();
+          }
+        });
+      });
+    }
+
     if (resetBuzzersBtn) {
       resetBuzzersBtn.addEventListener('click', () => {
         sounds.playSelect();
@@ -365,7 +384,9 @@ class JeopardyController {
       this.p2Score = 0;
       this.p3Score = 0;
       this.activeClue = null;
-      this.board = JSON.parse(JSON.stringify(PRESET_JEOPARDY_BOARD));
+      this.board = typeof ContentPackEditor !== 'undefined'
+      ? ContentPackEditor.load('jeopardy_board_v1', PRESET_JEOPARDY_BOARD)
+      : JSON.parse(JSON.stringify(PRESET_JEOPARDY_BOARD));
       this.renderBoard();
       this.renderScores();
       this.broadcastState();

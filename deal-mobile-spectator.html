@@ -152,13 +152,20 @@
         <button id="mobile-deal-btn" class="btn btn-primary" style="background:#10b981;border-color:#34d399;padding:12px;font-size:1.1rem;font-weight:900;">🤝 DEAL</button>
         <button id="mobile-nodeal-btn" class="btn btn-primary" style="background:#ef4444;border-color:#f87171;padding:12px;font-size:1.1rem;font-weight:900;">🚫 NO DEAL</button>
       </div>
+      <div id="mobile-audience-vote-box" class="hidden" style="margin-top:12px;">
+        <div id="mobile-audience-vote-label" style="font-size:0.82rem;font-weight:800;color:#fef08a;margin-bottom:8px;">👥 CROWD VOTE: SHOULD THEY TAKE THE DEAL?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button id="mobile-vote-deal-btn" class="btn btn-primary" style="background:#10b981;border-color:#34d399;padding:10px;font-size:1rem;font-weight:800;">🤝 VOTE DEAL</button>
+          <button id="mobile-vote-nodeal-btn" class="btn btn-primary" style="background:#ef4444;border-color:#f87171;padding:10px;font-size:1rem;font-weight:800;">🚫 VOTE NO DEAL</button>
+        </div>
+      </div>
     </div>
 
     <!-- Case Reveal Banner -->
     <div class="mobile-header-box hidden" id="mobile-reveal-banner" style="background: rgba(15, 23, 42, 0.9); border-color: #38bdf8;">
       <div style="font-size: 0.95rem; color: #94a3b8; font-weight: 700;" id="mobile-reveal-title">BRIEFCASE REVEALED</div>
       <div style="font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: #fde047; margin: 4px 0;" id="mobile-reveal-value">$0</div>
-      <button id="mobile-continue-btn" class="btn btn-primary hidden" style="margin-top:8px;width:100%;padding:10px;font-weight:800;">CONTINUE ➡️</button>
+      <div id="mobile-reveal-wait-note" class="hidden" style="margin-top:8px;font-size:0.85rem;color:#94a3b8;font-weight:700;">⏳ Waiting for Host to continue...</div>
     </div>
 
     <!-- Final Swap Banner -->
@@ -200,6 +207,7 @@
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="christmas-snow.js"></script>
   <script src="deal-mobile-spectator.js"></script>
 </body>
 </html>

@@ -123,6 +123,7 @@ class GameController {
           this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'buzzer' });
         },
         (voteData) => {
+          this.audienceVoteData = voteData;
           this.updateStatusBanner(
             "AUDIENCE LIVE VOTE RESULT",
             `🤝 ${voteData.dealPct}% DEAL | 🚫 ${voteData.noDealPct}% NO DEAL (${voteData.total} Votes)`
@@ -1026,6 +1027,7 @@ class GameController {
   }
 
   triggerBankerOffer() {
+    this.audienceVoteData = null;
     if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.resetVotes) mobilePeerManager.resetVotes();
     this.gameState = 'BANKER_OFFER';
     this.offerBroadcasted = false;
@@ -1230,10 +1232,6 @@ class GameController {
       if (this.gameState === 'SELECT_CASE' || this.gameState === 'ELIMINATING') {
         this.handleCaseClick(parseInt(data.caseNum, 10));
       }
-    } else if (action === 'CONTINUE_REVEAL') {
-      if (this.elements.continueRevealBtn && this.elements.caseRevealModal && !this.elements.caseRevealModal.classList.contains('hidden')) {
-        this.elements.continueRevealBtn.click();
-      }
     } else if (action === 'DEAL') {
       if (this.gameState === 'BANKER_OFFER' && this.offerBroadcasted) {
         sounds.stopRing();
@@ -1271,6 +1269,7 @@ class GameController {
       resultData: this.resultData,
       revealData: this.revealData,
       offerBroadcasted: this.offerBroadcasted,
+      audienceVoteData: this.audienceVoteData || null,
       allowMobilePlayerControl: this.allowMobilePlayerControl,
       activePlayerPeerId: (typeof mobilePeerManager !== 'undefined') ? mobilePeerManager.activePlayerPeerId : null,
       activePlayerName: (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.getActivePlayerName) ? mobilePeerManager.getActivePlayerName() : null,

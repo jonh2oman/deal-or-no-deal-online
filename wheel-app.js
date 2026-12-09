@@ -41,9 +41,12 @@ class WheelController {
     this.p3TotalScore = 0;
 
     this.activeTurn = 0;
+    this.puzzles = typeof ContentPackEditor !== 'undefined'
+      ? ContentPackEditor.load('wheel_puzzles_v1', DEFAULT_PUZZLES)
+      : JSON.parse(JSON.stringify(DEFAULT_PUZZLES));
     this.currentPuzzleIdx = 0;
-    this.currentCategory = DEFAULT_PUZZLES[0].category;
-    this.currentPhrase = DEFAULT_PUZZLES[0].phrase;
+    this.currentCategory = this.puzzles[0].category;
+    this.currentPhrase = this.puzzles[0].phrase;
 
     this.revealedLetters = new Set();
     this.activeSpinValue = 0;
@@ -59,6 +62,15 @@ class WheelController {
     this.renderPuzzleGrid();
     this.renderScores();
 
+    let initialTheme = 'runway-blue';
+    try {
+      const savedBranding = JSON.parse(localStorage.getItem('gander_deal_branding') || '{}');
+      if (savedBranding.defaultTheme) initialTheme = savedBranding.defaultTheme;
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.setAttribute('data-theme', initialTheme);
+    if (this.themeSelect) this.themeSelect.value = initialTheme;
+
     if (typeof mobilePeerManager !== 'undefined') {
       mobilePeerManager.initHost(
         () => { sounds.playBuzzer(); },
@@ -69,6 +81,7 @@ class WheelController {
           }
         }
       );
+      mobilePeerManager.setTheme(initialTheme);
       mobilePeerManager.setGameInfo("WHEEL OF FORTUNE", [this.p1Name, this.p2Name, this.p3Name]);
       mobilePeerManager.setMobileTarget('wheel-mobile-spectator.html', true);
     }
@@ -112,6 +125,27 @@ class WheelController {
 
   bindEvents() {
     if (this.qrBtn) this.qrBtn.addEventListener('click', () => { if (this.qrModal) this.qrModal.classList.remove('hidden'); });
+    const editContentBtn = document.getElementById('edit-content-btn');
+    if (editContentBtn && typeof ContentPackEditor !== 'undefined') {
+      editContentBtn.addEventListener('click', () => {
+        ContentPackEditor.open({
+          title: '🎡 Edit Wheel of Fortune Puzzles',
+          storageKey: 'wheel_puzzles_v1',
+          currentData: this.puzzles,
+          defaultData: DEFAULT_PUZZLES,
+          onApply: (updated) => {
+            this.puzzles = updated;
+            this.currentPuzzleIdx = 0;
+            this.currentCategory = this.puzzles[0].category;
+            this.currentPhrase = this.puzzles[0].phrase;
+            this.revealedLetters.clear();
+            this.renderKeyboard();
+            this.renderPuzzleGrid();
+            this.broadcastState();
+          }
+        });
+      });
+    }
     if (this.closeQrBtn) this.closeQrBtn.addEventListener('click', () => { if (this.qrModal) this.qrModal.classList.add('hidden'); });
     if (this.resetBuzzersBtn) this.resetBuzzersBtn.addEventListener('click', () => { if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.resetBuzzers) mobilePeerManager.resetBuzzers(); });
 
@@ -421,9 +455,9 @@ class WheelController {
   }
 
   nextPuzzle() {
-    this.currentPuzzleIdx = (this.currentPuzzleIdx + 1) % DEFAULT_PUZZLES.length;
-    this.currentCategory = DEFAULT_PUZZLES[this.currentPuzzleIdx].category;
-    this.currentPhrase = DEFAULT_PUZZLES[this.currentPuzzleIdx].phrase;
+    this.currentPuzzleIdx = (this.currentPuzzleIdx + 1) % this.puzzles.length;
+    this.currentCategory = this.puzzles[this.currentPuzzleIdx].category;
+    this.currentPhrase = this.puzzles[this.currentPuzzleIdx].phrase;
     this.revealedLetters.clear();
     this.activeSpinValue = 0;
     this.spinValueTag.textContent = '$0';

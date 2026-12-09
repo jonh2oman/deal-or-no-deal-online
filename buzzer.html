@@ -243,11 +243,26 @@
       team1Btn.classList.remove('selected');
     });
 
-    // Initialize PeerJS client connection
+    // Wake Lock + Auto-Reconnect PeerJS client connection
+    let wakeLock = null;
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('pointerdown', requestWakeLock, { once: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+
     const peer = new Peer();
-    peer.on('open', (id) => {
+    let reconnectTimer = null;
+    function connectToHost() {
+      if (peer.destroyed) return;
       conn = peer.connect(hostPeerId);
       conn.on('open', () => {
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
         statusTag.textContent = "CONNECTED & READY ⚡";
         statusTag.style.color = "#34d399";
       });
@@ -316,15 +331,20 @@
       });
 
       conn.on('close', () => {
-        statusTag.textContent = "DISCONNECTED FROM HOST";
-        statusTag.style.color = "#ef4444";
+        statusTag.textContent = "RECONNECTING...";
+        statusTag.style.color = "#facc15";
+        if (!reconnectTimer) {
+          reconnectTimer = setTimeout(() => { reconnectTimer = null; connectToHost(); }, 2500);
+        }
       });
 
       conn.on('error', () => {
-        statusTag.textContent = "CONNECTION ERROR";
+        statusTag.textContent = "CONNECTION ERROR — Retrying...";
         statusTag.style.color = "#ef4444";
       });
-    });
+    }
+
+    peer.on('open', () => connectToHost());
 
     peer.on('error', () => {
       statusTag.textContent = "UNABLE TO REACH HOST";

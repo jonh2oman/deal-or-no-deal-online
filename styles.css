@@ -539,6 +539,56 @@ html[data-theme="christmas"] {
   color: #ffffff;
 }
 
+/* Mobile Case Button Seasonal Styles */
+[data-theme="christmas"] .mobile-case-btn:not(.opened):not(.player-case) {
+  background: linear-gradient(145deg, #dc2626 0%, #991b1b 100%) !important;
+  border-color: #fbbf24 !important;
+}
+
+[data-theme="christmas"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(even) {
+  background: linear-gradient(145deg, #16a34a 0%, #14532d 100%) !important;
+}
+
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case) {
+  position: relative;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  border-color: #fde047 !important;
+}
+
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(6n+1) {
+  background: repeating-linear-gradient(-45deg, #dc2626 0 8px, #f8fafc 8px 15px) !important;
+}
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(6n+2) {
+  background: radial-gradient(#fde047 2px, #15803d 2px) !important;
+  background-size: 14px 14px !important;
+}
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(6n+3) {
+  background: radial-gradient(#e0f2fe 2px, #1e3a8a 2px) !important;
+  background-size: 14px 14px !important;
+}
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(6n+4) {
+  background: linear-gradient(135deg, #991b1b, #166534) !important;
+}
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(6n+5) {
+  background: repeating-linear-gradient(45deg, #0f766e 0 8px, #14b8a6 8px 14px) !important;
+}
+[data-theme="christmas"][data-christmas-cases="presents"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(6n+6) {
+  background: linear-gradient(135deg, #b45309, #fbbf24) !important;
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(odd) {
+  background: radial-gradient(circle at 50% 35%, #fb923c 0%, #ea580c 60%, #9a3412 100%) !important;
+  border-color: #fdba74 !important;
+  border-radius: 42% !important;
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .mobile-case-btn:not(.opened):not(.player-case):nth-child(even) {
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #e0f2fe 65%, #94a3b8 100%) !important;
+  border-color: #e0f2fe !important;
+  color: #0f172a !important;
+  border-radius: 50% 50% 18% 18% !important;
+}
+
 /* Christmas Wrapped Presents Mode */
 [data-theme="christmas"][data-christmas-cases="presents"] .case-card:not(.opened) {
   border-radius: 12px;

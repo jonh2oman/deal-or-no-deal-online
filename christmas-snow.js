@@ -223,7 +223,8 @@
     }
 
     initParticles() {
-      const count = this.activeTheme === 'christmas' ? FLAKE_COUNT : 90;
+      const isMobile = (this.width || window.innerWidth) <= 640;
+      const count = this.activeTheme === 'christmas' ? (isMobile ? 45 : FLAKE_COUNT) : (isMobile ? 35 : 90);
       this.flakes = Array.from({ length: count }, () => this.createParticle(true));
     }
 

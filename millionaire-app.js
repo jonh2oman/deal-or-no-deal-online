@@ -24,6 +24,9 @@ class MillionaireController {
   constructor() {
     this.broadcast = new BroadcastChannel('millionaire_stage_broadcast');
     
+    this.questions = typeof ContentPackEditor !== 'undefined'
+      ? ContentPackEditor.load('millionaire_questions_v1', MILLIONAIRE_QUESTIONS)
+      : JSON.parse(JSON.stringify(MILLIONAIRE_QUESTIONS));
     this.currentStep = 0;
     this.selectedOption = null;
     this.revealedCorrect = false;
@@ -35,6 +38,15 @@ class MillionaireController {
     this.bindEvents();
     this.renderLadder();
     this.renderQuestion();
+
+    let initialTheme = 'runway-blue';
+    try {
+      const savedBranding = JSON.parse(localStorage.getItem('gander_deal_branding') || '{}');
+      if (savedBranding.defaultTheme) initialTheme = savedBranding.defaultTheme;
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.body.setAttribute('data-theme', initialTheme);
+    if (this.themeSelect) this.themeSelect.value = initialTheme;
 
     if (typeof mobilePeerManager !== 'undefined') {
       mobilePeerManager.initHost(
@@ -113,7 +125,7 @@ class MillionaireController {
     if (this.revealCorrectBtn) {
       this.revealCorrectBtn.addEventListener('click', () => {
         this.revealedCorrect = true;
-        const q = MILLIONAIRE_QUESTIONS[this.currentStep];
+        const q = this.questions[this.currentStep];
         if (this.selectedOption === q.answer) sounds.playFanfare();
         else sounds.playBuzzer();
         this.renderQuestion();
@@ -123,7 +135,7 @@ class MillionaireController {
 
     if (this.nextQuestionBtn) {
       this.nextQuestionBtn.addEventListener('click', () => {
-        if (this.currentStep < MILLIONAIRE_QUESTIONS.length - 1) {
+        if (this.currentStep < this.questions.length - 1) {
           this.currentStep++;
           this.selectedOption = null;
           this.revealedCorrect = false;
@@ -136,11 +148,35 @@ class MillionaireController {
     }
 
     if (this.qrBtn) this.qrBtn.addEventListener('click', () => { if (this.qrModal) this.qrModal.classList.remove('hidden'); });
+    const editContentBtn = document.getElementById('edit-content-btn');
+    if (editContentBtn && typeof ContentPackEditor !== 'undefined') {
+      editContentBtn.addEventListener('click', () => {
+        ContentPackEditor.open({
+          title: '💎 Edit Millionaire Questions',
+          storageKey: 'millionaire_questions_v1',
+          currentData: this.questions,
+          defaultData: MILLIONAIRE_QUESTIONS,
+          onApply: (updated) => {
+            this.questions = updated;
+            this.currentStep = 0;
+            this.selectedOption = null;
+            this.revealedCorrect = false;
+            this.hiddenOptions.clear();
+            this.renderLadder();
+            this.renderQuestion();
+            this.broadcastState();
+          }
+        });
+      });
+    }
     if (this.closeQrBtn) this.closeQrBtn.addEventListener('click', () => { if (this.qrModal) this.qrModal.classList.add('hidden'); });
 
     if (this.resetBtn) {
       this.resetBtn.addEventListener('click', () => {
-        this.currentStep = 0;
+        this.questions = typeof ContentPackEditor !== 'undefined'
+      ? ContentPackEditor.load('millionaire_questions_v1', MILLIONAIRE_QUESTIONS)
+      : JSON.parse(JSON.stringify(MILLIONAIRE_QUESTIONS));
+    this.currentStep = 0;
         this.selectedOption = null;
         this.revealedCorrect = false;
         this.hiddenOptions.clear();
@@ -155,7 +191,7 @@ class MillionaireController {
 
     if (this.lifeline5050) {
       this.lifeline5050.addEventListener('click', () => {
-        const q = MILLIONAIRE_QUESTIONS[this.currentStep];
+        const q = this.questions[this.currentStep];
         const wrongs = ['A', 'B', 'C', 'D'].filter(o => o !== q.answer);
         wrongs.sort(() => Math.random() - 0.5);
         this.hiddenOptions.add(wrongs[0]);
@@ -223,7 +259,7 @@ class MillionaireController {
   renderLadder() {
     if (!this.moneyLadder) return;
     this.moneyLadder.innerHTML = '';
-    MILLIONAIRE_QUESTIONS.forEach((q, idx) => {
+    this.questions.forEach((q, idx) => {
       const step = document.createElement('div');
       step.className = `ladder-step ${idx === 4 || idx === 9 || idx === 14 ? 'milestone' : ''} ${idx === this.currentStep ? 'active' : ''}`;
       step.innerHTML = `<span>${idx + 1}</span><span>${q.val}</span>`;
@@ -232,7 +268,7 @@ class MillionaireController {
   }
 
   renderQuestion() {
-    const q = MILLIONAIRE_QUESTIONS[this.currentStep];
+    const q = this.questions[this.currentStep];
     if (this.questionText) {
       this.questionText.textContent = `Q${this.currentStep + 1} (${q.val}): ${q.text}`;
     }
@@ -270,7 +306,7 @@ class MillionaireController {
   }
 
   buildState() {
-    const q = MILLIONAIRE_QUESTIONS[this.currentStep];
+    const q = this.questions[this.currentStep];
     return {
       step: this.currentStep,
       val: q.val,

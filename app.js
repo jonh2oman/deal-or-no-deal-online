@@ -615,6 +615,7 @@ class GameController {
     if (qrBtn && qrModal) {
       qrBtn.addEventListener('click', () => {
         sounds.playSelect();
+        this.refreshConnectedDevicesDropdown();
         qrModal.classList.remove('hidden');
       });
     }

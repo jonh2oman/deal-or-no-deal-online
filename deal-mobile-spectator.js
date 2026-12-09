@@ -36,6 +36,13 @@ class MobileDealSpectator {
     this.lastState = null;
     this.hostId = new URLSearchParams(window.location.search).get('host');
 
+    if (this.mobileDeviceNameInput) {
+      try {
+        const storedName = localStorage.getItem('dond_mobile_device_name');
+        if (storedName) this.mobileDeviceNameInput.value = storedName;
+      } catch (e) {}
+    }
+
     this.bindControls();
 
     if (this.hostId) {
@@ -62,11 +69,24 @@ class MobileDealSpectator {
       this.mobileSwapBtn.addEventListener('click', () => this.sendPlayerAction('SWAP_CASE'));
     }
     if (this.mobileSetNameBtn && this.mobileDeviceNameInput) {
-      this.mobileSetNameBtn.addEventListener('click', () => {
+      const submitName = () => {
         const name = this.mobileDeviceNameInput.value.trim();
-        if (name && this.conn && this.conn.open) {
+        if (!name) return;
+        try { localStorage.setItem('dond_mobile_device_name', name); } catch (e) {}
+        if (this.conn && this.conn.open) {
           this.conn.send({ type: 'REQUEST_STATE', deviceName: name });
+          const shortId = this.peer && this.peer.id ? ` (${this.peer.id.slice(-4)})` : '';
+          if (this.mobileStatus) this.mobileStatus.textContent = `CONNECTED — ${name}${shortId}`;
+          const prevText = this.mobileSetNameBtn.textContent;
+          this.mobileSetNameBtn.textContent = '✅ Saved!';
+          setTimeout(() => { this.mobileSetNameBtn.textContent = prevText; }, 1500);
+        } else if (this.mobileStatus) {
+          this.mobileStatus.textContent = '⚠️ NOT CONNECTED — Scan QR code from Host';
         }
+      };
+      this.mobileSetNameBtn.addEventListener('click', submitName);
+      this.mobileDeviceNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitName();
       });
     }
   }

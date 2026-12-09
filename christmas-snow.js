@@ -123,7 +123,9 @@
           width: '100vw',
           height: '100vh',
           pointerEvents: 'none',
-          zIndex: '9998'
+          zIndex: '9998',
+          willChange: 'transform',
+          transform: 'translateZ(0)'
         });
         document.body.appendChild(this.canvas);
         this.ctx = this.canvas.getContext('2d');

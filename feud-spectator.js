@@ -57,6 +57,7 @@ class FeudSpectatorController {
       team1Score: document.getElementById('team1-score'),
       team2Score: document.getElementById('team2-score'),
       roundBankVal: document.getElementById('round-bank-val'),
+      feudSpectatorBuzzBanner: document.getElementById('feud-spectator-buzz-banner'),
 
       feudStageBoard: document.getElementById('feud-stage-board'),
       strikeOverlay: document.getElementById('strike-overlay'),
@@ -117,6 +118,17 @@ class FeudSpectatorController {
     if (this.elements.team1Score) this.elements.team1Score.textContent = state.team1Score || 0;
     if (this.elements.team2Score) this.elements.team2Score.textContent = state.team2Score || 0;
     if (this.elements.roundBankVal) this.elements.roundBankVal.textContent = state.roundBank || 0;
+
+    if (this.elements.feudSpectatorBuzzBanner) {
+      const q = state.buzzQueue;
+      if (Array.isArray(q) && q.length > 0) {
+        const first = q[0];
+        this.elements.feudSpectatorBuzzBanner.textContent = `⚡ BUZZED IN FIRST: ${first.teamName} (${first.reactionTime}s)`;
+        this.elements.feudSpectatorBuzzBanner.classList.remove('hidden');
+      } else {
+        this.elements.feudSpectatorBuzzBanner.classList.add('hidden');
+      }
+    }
 
     // Render Answers Mechanical Flip Board Grid
     if (this.elements.feudStageBoard && state.answers) {

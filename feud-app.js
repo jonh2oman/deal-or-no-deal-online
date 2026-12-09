@@ -183,6 +183,9 @@ class FeudController {
 
       questionSelect: document.getElementById('question-select'),
       activeQuestionText: document.getElementById('active-question-text'),
+      feudBuzzBanner: document.getElementById('feud-buzz-banner'),
+      feudBuzzText: document.getElementById('feud-buzz-text'),
+      feudQuickResetBuzzBtn: document.getElementById('feud-quick-reset-buzz-btn'),
       feudAnswersGrid: document.getElementById('feud-answers-grid'),
 
       strike1Btn: document.getElementById('strike-1-btn'),
@@ -233,11 +236,13 @@ class FeudController {
 
     this.elements.team1NameInput.addEventListener('input', (e) => {
       this.team1Name = e.target.value.toUpperCase() || "TEAM 1";
+      if (typeof mobilePeerManager !== 'undefined') mobilePeerManager.setGameInfo("FAMILY FEUD", [this.team1Name, this.team2Name]);
       this.broadcastState();
     });
 
     this.elements.team2NameInput.addEventListener('input', (e) => {
       this.team2Name = e.target.value.toUpperCase() || "TEAM 2";
+      if (typeof mobilePeerManager !== 'undefined') mobilePeerManager.setGameInfo("FAMILY FEUD", [this.team1Name, this.team2Name]);
       this.broadcastState();
     });
 
@@ -395,18 +400,27 @@ class FeudController {
       });
     }
 
+    const clearBuzz = () => {
+      sounds.playSelect();
+      this.buzzQueue = [];
+      this.renderBuzzQueue([]);
+      if (typeof mobilePeerManager !== 'undefined') {
+        mobilePeerManager.resetBuzzers();
+      }
+      this.broadcastState();
+    };
+
     if (resetBuzzersBtn) {
-      resetBuzzersBtn.addEventListener('click', () => {
-        sounds.playSelect();
-        if (typeof mobilePeerManager !== 'undefined') {
-          mobilePeerManager.resetBuzzers();
-        }
-      });
+      resetBuzzersBtn.addEventListener('click', clearBuzz);
+    }
+    if (this.elements.feudQuickResetBuzzBtn) {
+      this.elements.feudQuickResetBuzzBtn.addEventListener('click', clearBuzz);
     }
 
     this.elements.resetBtn.addEventListener('click', () => {
       this.roundBank = 0;
       this.strikes = 0;
+      this.buzzQueue = [];
       if (typeof mobilePeerManager !== 'undefined') {
         mobilePeerManager.resetBuzzers();
       }
@@ -415,16 +429,25 @@ class FeudController {
   }
 
   handleMobileBuzz(buzzData, queue = []) {
-    sounds.playBuzzer();
-    this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'buzzer' });
-    this.triggerStrike(1);
-    this.renderBuzzQueue(queue.length ? queue : [{ teamName: buzzData.teamName, reactionTime: buzzData.reactionTime, rank: 1 }]);
+    sounds.playDing();
+    this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'ding' });
+    this.buzzQueue = queue.length ? queue : [{ teamName: buzzData.teamName, reactionTime: buzzData.reactionTime, rank: 1 }];
+    this.renderBuzzQueue(this.buzzQueue);
+    this.broadcastState();
   }
 
   renderBuzzQueue(queue) {
-    if (!this.elements.activeQuestionText || !queue || queue.length === 0) return;
-    const summary = queue.slice(0, 3).map((b, i) => `${i + 1}. ${b.teamName} (${b.reactionTime}s)`).join('  |  ');
-    this.elements.activeQuestionText.textContent = `⚡ BUZZ ORDER: ${summary}`;
+    if (!this.elements.feudBuzzBanner || !this.elements.feudBuzzText) return;
+    if (!queue || queue.length === 0) {
+      this.elements.feudBuzzBanner.classList.add('hidden');
+      return;
+    }
+    const first = queue[0];
+    const rest = queue.slice(1, 3).map((b, i) => `${i + 2}. ${b.teamName} (${b.reactionTime}s)`).join('  |  ');
+    this.elements.feudBuzzText.textContent = rest
+      ? `⚡ FIRST BUZZ: ${first.teamName} (${first.reactionTime}s)   •   Next: ${rest}`
+      : `⚡ FIRST BUZZ: ${first.teamName} (${first.reactionTime}s)`;
+    this.elements.feudBuzzBanner.classList.remove('hidden');
   }
 
   handleMobileVote(voteData) {
@@ -521,6 +544,8 @@ class FeudController {
     const q = this.questions[idx];
     this.elements.activeQuestionText.textContent = q.question;
     this.strikes = 0;
+    this.buzzQueue = [];
+    this.renderBuzzQueue([]);
     this.renderAnswersGrid();
     this.renderScoreboard();
     this.broadcastState();
@@ -529,11 +554,11 @@ class FeudController {
   renderAnswersGrid() {
     const q = this.questions[this.activeQuestionIndex];
     this.elements.feudAnswersGrid.innerHTML = q.answers.map((ans, aIdx) => `
-      <div class="feud-answer-slot-card ${ans.revealed ? 'revealed' : ''}">
+      <div class="feud-answer-slot-card ${ans.revealed ? 'revealed' : ''}" style="${ans.revealed ? '' : 'opacity: 0.85; border-style: dashed;'}">
         <span class="slot-idx">#${aIdx + 1}</span>
-        <span class="slot-text">${ans.revealed ? ans.text : '••••••••••••••••••••'}</span>
-        <span class="slot-pts">${ans.revealed ? ans.pts * this.multiplier : '??'}</span>
-        <button class="btn btn-primary" onclick="feudApp.toggleAnswer(${aIdx})">
+        <span class="slot-text" style="${ans.revealed ? '' : 'color: #cbd5e1;'}">${ans.revealed ? ans.text : `👁️ ${ans.text}`}</span>
+        <span class="slot-pts">${ans.pts * this.multiplier}</span>
+        <button class="btn ${ans.revealed ? 'btn-secondary' : 'btn-primary'}" onclick="feudApp.toggleAnswer(${aIdx})">
           ${ans.revealed ? '🙈 Hide' : '🔔 Reveal'}
         </button>
       </div>
@@ -612,6 +637,7 @@ class FeudController {
       strikes: this.strikes,
       activeQuestion: q ? q.question : "",
       answers: q ? q.answers : [],
+      buzzQueue: this.buzzQueue || [],
       fastMoneyActive: this.fastMoneyActive
     };
   }

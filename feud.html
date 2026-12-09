@@ -253,6 +253,10 @@
       <h2 id="active-question-text" style="font-family: var(--font-display); font-size: 1.5rem; color: #ffffff;">
         Loading survey question...
       </h2>
+      <div id="feud-buzz-banner" class="hidden" style="margin-top:10px;padding:10px 14px;border-radius:10px;background:rgba(16,185,129,0.2);border:1.5px solid #34d399;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="feud-buzz-text" style="font-family:var(--font-display);font-weight:900;font-size:1.1rem;color:#6ee7b7;">⚡ FIRST BUZZ: —</span>
+        <button id="feud-quick-reset-buzz-btn" type="button" class="btn btn-secondary" style="padding:4px 12px;font-size:0.82rem;">🔄 Reset Buzzers</button>
+      </div>
     </div>
 
     <!-- Survey Answer Slots Grid -->
@@ -374,6 +378,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script src="audio.js"></script>
   <script src="peer-connection.js"></script>
   <script src="content-editor.js"></script>

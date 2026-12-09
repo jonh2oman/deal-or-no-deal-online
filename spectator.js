@@ -269,16 +269,17 @@ class SpectatorController {
     }
 
     if (state.gameState === 'BANKER_OFFER' && state.currentOffer) {
+      const bankerName = (state.branding && state.branding.bankerName) ? state.branding.bankerName.trim() : 'THE BANKER';
       if (!state.offerBroadcasted) {
         // Holding screen until host pushes the offer
         if (this.elements.offerLabelHeading) this.elements.offerLabelHeading.textContent = "INCOMING OFFER";
         if (this.elements.offerTypeBadge) this.elements.offerTypeBadge.textContent = "TRANSMISSION IN PROGRESS";
-        if (this.elements.bankerTitleHeading) this.elements.bankerTitleHeading.textContent = "BANKER CALLING...";
+        if (this.elements.bankerTitleHeading) this.elements.bankerTitleHeading.textContent = `WAITING ON ${bankerName.toUpperCase()}...`;
         if (this.elements.bankerOfferCard) this.elements.bankerOfferCard.classList.remove('custom-host-card');
         if (this.elements.bankerPhysicalDisplay) this.elements.bankerPhysicalDisplay.classList.add('hidden');
 
         this.elements.bankerOfferDisplay.textContent = "OFFER INCOMING...";
-        this.elements.bankerEvMeta.textContent = "The Banker is preparing a deal offer for the contestant!";
+        this.elements.bankerEvMeta.textContent = `${bankerName} is preparing a deal offer for the contestant!`;
       } else {
         // Offer is live!
         if (state.currentOffer.isCustom) {

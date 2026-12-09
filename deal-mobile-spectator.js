@@ -12,6 +12,9 @@ class MobileDealSpectator {
     this.mobileSetNameBtn = document.getElementById('mobile-set-name-btn');
     this.mobileOfferBanner = document.getElementById('mobile-offer-banner');
     this.mobileOfferAmount = document.getElementById('mobile-offer-amount');
+    this.mobileWaitingBankerBanner = document.getElementById('mobile-waiting-banker-banner');
+    this.mobileWaitingBankerTitle = document.getElementById('mobile-waiting-banker-title');
+    this.mobileWaitingBankerSub = document.getElementById('mobile-waiting-banker-sub');
     this.mobileSealedCase = document.getElementById('mobile-sealed-case');
     this.mobileCasesGrid = document.getElementById('mobile-cases-grid');
     this.mobileLowPrizes = document.getElementById('mobile-low-prizes');
@@ -236,6 +239,17 @@ class MobileDealSpectator {
 
     if (this.mobileSealedCase) {
       this.mobileSealedCase.textContent = state.playerCaseNumber ? `#${state.playerCaseNumber}` : 'None Chosen';
+    }
+
+    const bankerName = (state.branding && state.branding.bankerName) ? state.branding.bankerName.trim() : 'THE BANKER';
+
+    // Waiting on Banker Banner (before host pushes offer)
+    if (state.gameState === 'BANKER_OFFER' && !state.offerBroadcasted) {
+      if (this.mobileWaitingBankerBanner) this.mobileWaitingBankerBanner.classList.remove('hidden');
+      if (this.mobileWaitingBankerTitle) this.mobileWaitingBankerTitle.textContent = `WAITING ON ${bankerName.toUpperCase()}...`;
+      if (this.mobileWaitingBankerSub) this.mobileWaitingBankerSub.textContent = `${bankerName} is preparing an offer!`;
+    } else {
+      if (this.mobileWaitingBankerBanner) this.mobileWaitingBankerBanner.classList.add('hidden');
     }
 
     // Banker Offer Banner + Deal / No Deal buttons

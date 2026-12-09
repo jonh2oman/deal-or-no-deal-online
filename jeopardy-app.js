@@ -152,6 +152,9 @@ class JeopardyController {
     document.documentElement.setAttribute('data-theme', themeName);
     document.body.setAttribute('data-theme', themeName);
     if (this.elements.themeSelect) this.elements.themeSelect.value = themeName;
+    if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.setTheme) {
+      mobilePeerManager.setTheme(themeName);
+    }
     this.broadcastState();
   }
 

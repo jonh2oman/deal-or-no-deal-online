@@ -197,7 +197,10 @@
         hostConn.on('open', () => hostConn.send({ type: 'REQUEST_STATE' }));
         hostConn.on('data', (data) => {
           if (!data) return;
-          if (data.type === 'STATE_UPDATE' && data.state) {
+          if (data.type === 'THEME_UPDATE' && data.theme) {
+            document.documentElement.setAttribute('data-theme', data.theme);
+            document.body.setAttribute('data-theme', data.theme);
+          } else if (data.type === 'STATE_UPDATE' && data.state) {
             if (lastStep !== null && data.state.step !== lastStep) resetMobilePoll();
             lastStep = data.state.step;
             render(data.state);

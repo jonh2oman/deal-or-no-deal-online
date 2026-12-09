@@ -72,7 +72,9 @@ class MinuteToWinItController {
 
     if (this.themeSelect) {
       this.themeSelect.addEventListener('change', (e) => {
+        document.documentElement.setAttribute('data-theme', e.target.value);
         document.body.setAttribute('data-theme', e.target.value);
+        if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.setTheme) mobilePeerManager.setTheme(e.target.value);
         this.broadcastState();
       });
     }

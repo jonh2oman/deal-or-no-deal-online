@@ -160,7 +160,12 @@
         const conn = peer.connect(hostPeerId);
         conn.on('open', () => conn.send({ type: 'REQUEST_STATE' }));
         conn.on('data', (data) => {
-          if (data && data.type === 'STATE_UPDATE' && data.state) render(data.state);
+          if (data && data.type === 'THEME_UPDATE' && data.theme) {
+            document.documentElement.setAttribute('data-theme', data.theme);
+            document.body.setAttribute('data-theme', data.theme);
+          } else if (data && data.type === 'STATE_UPDATE' && data.state) {
+            render(data.state);
+          }
         });
       });
     }

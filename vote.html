@@ -141,7 +141,10 @@
       conn = peer.connect(hostPeerId);
       conn.on('data', (data) => {
         if (!data) return;
-        if (data.type === 'INIT_GAME_INFO') {
+        if (data.type === 'THEME_UPDATE' && data.theme) {
+          document.documentElement.setAttribute('data-theme', data.theme);
+          document.body.setAttribute('data-theme', data.theme);
+        } else if (data.type === 'INIT_GAME_INFO') {
           const title = (data.gameTitle || '').toUpperCase();
           if (title.includes('WEAKEST') || title.includes('LINK')) {
             const subText = document.getElementById('vote-sub-text');

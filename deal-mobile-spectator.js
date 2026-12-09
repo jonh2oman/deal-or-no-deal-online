@@ -113,7 +113,10 @@ class MobileDealSpectator {
         });
         this.conn.on('data', (data) => {
           if (!data) return;
-          if (data.type === 'STATE_UPDATE' || data.type === 'SYNC_STATE') {
+          if (data.type === 'THEME_UPDATE' && data.theme) {
+            document.documentElement.setAttribute('data-theme', data.theme);
+            document.body.setAttribute('data-theme', data.theme);
+          } else if (data.type === 'STATE_UPDATE' || data.type === 'SYNC_STATE') {
             this.renderState(data.state);
           }
         });
@@ -142,6 +145,18 @@ class MobileDealSpectator {
   renderState(state) {
     if (!state) return;
     this.lastState = state;
+    if (state.theme) {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.body.setAttribute('data-theme', state.theme);
+    }
+    if (state.christmasCaseStyle) {
+      document.documentElement.setAttribute('data-christmas-cases', state.christmasCaseStyle);
+      document.body.setAttribute('data-christmas-cases', state.christmasCaseStyle);
+    }
+    if (state.halloweenCaseStyle) {
+      document.documentElement.setAttribute('data-halloween-cases', state.halloweenCaseStyle);
+      document.body.setAttribute('data-halloween-cases', state.halloweenCaseStyle);
+    }
     const isMyDeviceSelected = !!(this.peer && this.peer.id && state.activePlayerPeerId === this.peer.id);
     const canControl = !!state.allowMobilePlayerControl && !!(this.conn && this.conn.open) && isMyDeviceSelected;
 

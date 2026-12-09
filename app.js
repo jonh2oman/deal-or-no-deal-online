@@ -346,6 +346,9 @@ class GameController {
     if (this.elements.settingHalloweenCaseStyle) {
       this.elements.settingHalloweenCaseStyle.value = this.halloweenCaseStyle;
     }
+    if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.setTheme) {
+      mobilePeerManager.setTheme(themeName);
+    }
     this.broadcastState();
   }
 

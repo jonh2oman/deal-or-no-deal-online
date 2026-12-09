@@ -12,6 +12,7 @@ class MobilePeerManager {
     this.hostPeerId = null;
     this.connections = [];
     this.activePlayerPeerId = null;
+    this.currentTheme = 'runway-blue';
     this.buzzLocked = false;
     this.buzzQueue = [];
     this.votes = { deal: 0, noDeal: 0, total: 0 };
@@ -71,12 +72,16 @@ class MobilePeerManager {
 
       if (this.gameTitle && this.playersList && conn.open) {
         conn.send({ type: 'INIT_GAME_INFO', gameTitle: this.gameTitle, playersList: this.playersList });
+        if (this.currentTheme) conn.send({ type: 'THEME_UPDATE', theme: this.currentTheme });
       }
 
       conn.on('open', () => {
         this.notifyConnectionsChange();
         if (this.gameTitle && this.playersList) {
           conn.send({ type: 'INIT_GAME_INFO', gameTitle: this.gameTitle, playersList: this.playersList });
+        }
+        if (this.currentTheme) {
+          conn.send({ type: 'THEME_UPDATE', theme: this.currentTheme });
         }
       });
 
@@ -147,6 +152,16 @@ class MobilePeerManager {
 
   setActivePlayerPeerId(peerId) {
     this.activePlayerPeerId = peerId || null;
+  }
+
+  setTheme(themeName) {
+    if (!themeName) return;
+    this.currentTheme = themeName;
+    this.connections.forEach(c => {
+      try {
+        if (c && c.open) c.send({ type: 'THEME_UPDATE', theme: themeName });
+      } catch (e) {}
+    });
   }
 
   getActivePlayerName() {

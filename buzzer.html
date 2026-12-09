@@ -254,7 +254,10 @@
 
       conn.on('data', (data) => {
         if (!data) return;
-        if (data.type === 'INIT_GAME_INFO') {
+        if (data.type === 'THEME_UPDATE' && data.theme) {
+          document.documentElement.setAttribute('data-theme', data.theme);
+          document.body.setAttribute('data-theme', data.theme);
+        } else if (data.type === 'INIT_GAME_INFO') {
           if (data.gameTitle) {
             document.querySelector('.mobile-title').textContent = `${data.gameTitle} PLAYER BUZZER`;
           }

@@ -33,6 +33,7 @@ class SpectatorController {
       brandEventTitle: document.getElementById('brand-event-title'),
       brandEventSubtitle: document.getElementById('brand-event-subtitle'),
       brandTagCode: document.getElementById('brand-tag-code'),
+      spectatorContestantBadge: document.getElementById('spectator-contestant-badge'),
       lowPrizesList: document.getElementById('low-prizes-list'),
       highPrizesList: document.getElementById('high-prizes-list'),
       briefcaseGrid: document.getElementById('briefcase-grid'),
@@ -176,6 +177,15 @@ class SpectatorController {
       }
 
       document.title = `${state.branding.eventTitle || "Deal or No Deal"} - Stage Display`;
+    }
+
+    if (this.elements.spectatorContestantBadge) {
+      if (state.activePlayerName) {
+        this.elements.spectatorContestantBadge.textContent = `🎤 CONTESTANT: ${state.activePlayerName}`;
+        this.elements.spectatorContestantBadge.classList.remove('hidden');
+      } else {
+        this.elements.spectatorContestantBadge.classList.add('hidden');
+      }
     }
 
     // Render Prize Boards

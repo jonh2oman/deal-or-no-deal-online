@@ -1212,6 +1212,7 @@ class GameController {
     const activeId = mobilePeerManager.activePlayerPeerId || '';
     sel.innerHTML = `<option value="">-- None (All Spectators) --</option>` +
       devices.map(d => `<option value="${d.peerId}" ${d.peerId === activeId ? 'selected' : ''}>📱 ${d.label}</option>`).join('');
+    this.broadcastState();
   }
 
   handleMobilePlayerAction(data, conn) {
@@ -1269,6 +1270,7 @@ class GameController {
       offerBroadcasted: this.offerBroadcasted,
       allowMobilePlayerControl: this.allowMobilePlayerControl,
       activePlayerPeerId: (typeof mobilePeerManager !== 'undefined') ? mobilePeerManager.activePlayerPeerId : null,
+      activePlayerName: (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.getActivePlayerName) ? mobilePeerManager.getActivePlayerName() : null,
       theme: this.theme,
       christmasCaseStyle: this.christmasCaseStyle,
       halloweenCaseStyle: this.halloweenCaseStyle,

@@ -149,6 +149,12 @@ class MobilePeerManager {
     this.activePlayerPeerId = peerId || null;
   }
 
+  getActivePlayerName() {
+    if (!this.activePlayerPeerId) return null;
+    const conn = this.connections.find(c => c.peer === this.activePlayerPeerId);
+    return (conn && conn.deviceName) ? conn.deviceName : null;
+  }
+
   notifyConnectionsChange() {
     const count = this.connections.length;
     const qrBtn = document.getElementById('qr-btn');

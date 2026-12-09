@@ -172,18 +172,70 @@ class SoundEngine {
     }
   }
 
+  getActiveTheme() {
+    return (
+      (document.body && document.body.getAttribute('data-theme')) ||
+      document.documentElement.getAttribute('data-theme') ||
+      'runway-blue'
+    );
+  }
+
+  playNoteSequence(sequence, waveType = 'triangle', peakGain = 0.22) {
+    if (this.muted) return;
+    this.initContext();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const vol = peakGain * (typeof this.sfxVolume === 'number' ? this.sfxVolume : 0.8);
+    sequence.forEach(({ freq, delay = 0, dur = 0.28 }) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const t = now + delay;
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(Math.max(0.001, vol), t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    });
+  }
+
   // Hover / Selection Chime
   playSelect() {
     if (this.muted) return;
     this.initContext();
     if (!this.ctx) return;
 
+    const theme = this.getActiveTheme();
+    if (theme === 'christmas') {
+      this.playNoteSequence([
+        { freq: 1567.98, delay: 0, dur: 0.12 },
+        { freq: 2093.00, delay: 0.04, dur: 0.16 }
+      ], 'sine', 0.14);
+      return;
+    }
+    if (theme === 'halloween') {
+      this.playNoteSequence([
+        { freq: 659.25, delay: 0, dur: 0.12 },
+        { freq: 493.88, delay: 0.06, dur: 0.16 }
+      ], 'triangle', 0.15);
+      return;
+    }
+    if (theme === 'new-years') {
+      this.playNoteSequence([
+        { freq: 1046.50, delay: 0, dur: 0.1 },
+        { freq: 1318.51, delay: 0.04, dur: 0.15 }
+      ], 'sine', 0.15);
+      return;
+    }
+
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(587.33, this.ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.1);
-    gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+    gain.gain.setValueAtTime(0.15 * this.sfxVolume, this.ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
     osc.connect(gain);
     gain.connect(this.ctx.destination);
@@ -193,22 +245,43 @@ class SoundEngine {
 
   // Case Open Sound
   playOpen() {
+    const theme = this.getActiveTheme();
+    if (theme === 'christmas') {
+      this.playNoteSequence([
+        { freq: 659.25, delay: 0, dur: 0.14 },
+        { freq: 659.25, delay: 0.12, dur: 0.14 },
+        { freq: 659.25, delay: 0.24, dur: 0.26 },
+        { freq: 1318.51, delay: 0.28, dur: 0.3 }
+      ], 'sine', 0.24);
+      return;
+    }
+    if (theme === 'halloween') {
+      this.playNoteSequence([
+        { freq: 293.66, delay: 0, dur: 0.35 },
+        { freq: 349.23, delay: 0.07, dur: 0.35 },
+        { freq: 440.00, delay: 0.14, dur: 0.35 },
+        { freq: 554.37, delay: 0.21, dur: 0.45 }
+      ], 'sawtooth', 0.14);
+      return;
+    }
+    if (theme === 'new-years') {
+      this.playNoteSequence([
+        { freq: 523.25, delay: 0, dur: 0.15 },
+        { freq: 659.25, delay: 0.06, dur: 0.15 },
+        { freq: 783.99, delay: 0.12, dur: 0.18 },
+        { freq: 1046.50, delay: 0.18, dur: 0.25 },
+        { freq: 1567.98, delay: 0.24, dur: 0.35 }
+      ], 'triangle', 0.22);
+      return;
+    }
+
     this.playMp3OrSynth('open', () => {
-      if (!this.ctx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.50];
-      notes.forEach((freq, idx) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        const startTime = this.ctx.currentTime + (idx * 0.05);
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, startTime);
-        gain.gain.setValueAtTime(0.2, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(startTime);
-        osc.stop(startTime + 0.25);
-      });
+      this.playNoteSequence([
+        { freq: 523.25, delay: 0, dur: 0.25 },
+        { freq: 659.25, delay: 0.05, dur: 0.25 },
+        { freq: 783.99, delay: 0.10, dur: 0.25 },
+        { freq: 1046.50, delay: 0.15, dur: 0.25 }
+      ], 'triangle', 0.2);
     });
   }
 
@@ -261,28 +334,67 @@ class SoundEngine {
   // Deal Accepted Sound
   playDeal() {
     this.stopRing();
+    const theme = this.getActiveTheme();
+    if (theme === 'christmas') {
+      this.playNoteSequence([
+        { freq: 523.25, delay: 0, dur: 0.2 },
+        { freq: 659.25, delay: 0.1, dur: 0.2 },
+        { freq: 783.99, delay: 0.2, dur: 0.2 },
+        { freq: 1046.50, delay: 0.3, dur: 0.35 },
+        { freq: 1318.51, delay: 0.4, dur: 0.45 }
+      ], 'sine', 0.26);
+      return;
+    }
+    if (theme === 'halloween') {
+      this.playNoteSequence([
+        { freq: 293.66, delay: 0, dur: 0.22 },
+        { freq: 440.00, delay: 0.12, dur: 0.22 },
+        { freq: 587.33, delay: 0.24, dur: 0.35 },
+        { freq: 880.00, delay: 0.38, dur: 0.5 }
+      ], 'sawtooth', 0.16);
+      return;
+    }
+    if (theme === 'new-years') {
+      this.playNoteSequence([
+        { freq: 523.25, delay: 0, dur: 0.2 },
+        { freq: 698.46, delay: 0.14, dur: 0.25 },
+        { freq: 880.00, delay: 0.28, dur: 0.3 },
+        { freq: 1046.50, delay: 0.42, dur: 0.5 }
+      ], 'triangle', 0.25);
+      return;
+    }
+
     this.playMp3OrSynth('deal', () => {
-      if (!this.ctx) return;
-      const arpeggio = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
-      arpeggio.forEach((freq, i) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        const startTime = this.ctx.currentTime + (i * 0.08);
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, startTime);
-        gain.gain.setValueAtTime(0.25, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.4);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(startTime);
-        osc.stop(startTime + 0.4);
-      });
+      this.playNoteSequence([
+        { freq: 440, delay: 0, dur: 0.4 },
+        { freq: 554.37, delay: 0.08, dur: 0.4 },
+        { freq: 659.25, delay: 0.16, dur: 0.4 },
+        { freq: 880, delay: 0.24, dur: 0.4 },
+        { freq: 1108.73, delay: 0.32, dur: 0.4 },
+        { freq: 1318.51, delay: 0.40, dur: 0.4 }
+      ], 'sine', 0.25);
     });
   }
 
   // No Deal Sound
   playNoDeal() {
     this.stopRing();
+    const theme = this.getActiveTheme();
+    if (theme === 'christmas') {
+      this.playNoteSequence([
+        { freq: 783.99, delay: 0, dur: 0.12 },
+        { freq: 1046.50, delay: 0.09, dur: 0.22 }
+      ], 'sine', 0.22);
+      return;
+    }
+    if (theme === 'halloween') {
+      this.playNoteSequence([
+        { freq: 440.00, delay: 0, dur: 0.14 },
+        { freq: 311.13, delay: 0.12, dur: 0.26 }
+      ], 'sawtooth', 0.14);
+      return;
+    }
+
     this.playMp3OrSynth('noDeal', () => {
       if (!this.ctx) return;
       const osc = this.ctx.createOscillator();
@@ -290,7 +402,7 @@ class SoundEngine {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(220, this.ctx.currentTime);
       osc.frequency.linearRampToValueAtTime(440, this.ctx.currentTime + 0.25);
-      gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+      gain.gain.setValueAtTime(0.2 * this.sfxVolume, this.ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
@@ -302,11 +414,62 @@ class SoundEngine {
   // Victory Fanfare Sound
   playFanfare() {
     this.stopRing();
+    const theme = this.getActiveTheme();
+    if (theme === 'christmas') {
+      // Jingle Bells chorus motif
+      this.playNoteSequence([
+        { freq: 659.25, delay: 0.00, dur: 0.16 },
+        { freq: 659.25, delay: 0.16, dur: 0.16 },
+        { freq: 659.25, delay: 0.32, dur: 0.28 },
+        { freq: 659.25, delay: 0.62, dur: 0.16 },
+        { freq: 659.25, delay: 0.78, dur: 0.16 },
+        { freq: 659.25, delay: 0.94, dur: 0.28 },
+        { freq: 659.25, delay: 1.24, dur: 0.16 },
+        { freq: 783.99, delay: 1.40, dur: 0.16 },
+        { freq: 523.25, delay: 1.56, dur: 0.20 },
+        { freq: 587.33, delay: 1.76, dur: 0.14 },
+        { freq: 659.25, delay: 1.90, dur: 0.55 }
+      ], 'sine', 0.26);
+      return;
+    }
+    if (theme === 'halloween') {
+      // Spooky Toccata motif
+      this.playNoteSequence([
+        { freq: 440.00, delay: 0.00, dur: 0.14 },
+        { freq: 392.00, delay: 0.14, dur: 0.14 },
+        { freq: 440.00, delay: 0.28, dur: 0.40 },
+        { freq: 349.23, delay: 0.70, dur: 0.18 },
+        { freq: 329.63, delay: 0.88, dur: 0.18 },
+        { freq: 293.66, delay: 1.06, dur: 0.60 }
+      ], 'sawtooth', 0.16);
+      return;
+    }
+    if (theme === 'new-years') {
+      // Auld Lang Syne motif
+      this.playNoteSequence([
+        { freq: 523.25, delay: 0.00, dur: 0.22 },
+        { freq: 698.46, delay: 0.24, dur: 0.34 },
+        { freq: 698.46, delay: 0.60, dur: 0.18 },
+        { freq: 698.46, delay: 0.78, dur: 0.22 },
+        { freq: 880.00, delay: 1.02, dur: 0.32 },
+        { freq: 783.99, delay: 1.36, dur: 0.22 },
+        { freq: 698.46, delay: 1.60, dur: 0.22 },
+        { freq: 783.99, delay: 1.84, dur: 0.22 },
+        { freq: 880.00, delay: 2.08, dur: 0.22 },
+        { freq: 698.46, delay: 2.32, dur: 0.55 }
+      ], 'triangle', 0.25);
+      return;
+    }
     this.playMp3OrSynth('win');
   }
 
   // Stage Theme Background Music
   playTheme() {
+    const theme = this.getActiveTheme();
+    if (theme === 'christmas' || theme === 'halloween' || theme === 'new-years') {
+      this.playFanfare();
+      return;
+    }
     this.playMp3OrSynth('theme');
   }
 

@@ -90,6 +90,11 @@ class GameController {
     } catch (e) {
       this.christmasCaseStyle = 'briefcases';
     }
+    try {
+      this.halloweenCaseStyle = localStorage.getItem('gander_halloween_case_style') || 'briefcases';
+    } catch (e) {
+      this.halloweenCaseStyle = 'briefcases';
+    }
 
     this.broadcast = new BroadcastChannel('gander_deal_broadcast');
     this.broadcast.onmessage = (e) => {
@@ -307,6 +312,8 @@ class GameController {
       themeSelect: document.getElementById('theme-select'),
       christmasCaseStyleSelect: document.getElementById('christmas-case-style'),
       settingChristmasCaseStyle: document.getElementById('setting-christmas-case-style'),
+      halloweenCaseStyleSelect: document.getElementById('halloween-case-style'),
+      settingHalloweenCaseStyle: document.getElementById('setting-halloween-case-style'),
       ambientSelect: document.getElementById('ambient-select'),
       spectatorBtn: document.getElementById('spectator-btn'),
       resetBuzzersBtn: document.getElementById('reset-buzzers-btn'),
@@ -325,11 +332,19 @@ class GameController {
     document.body.setAttribute('data-theme', themeName);
     document.documentElement.setAttribute('data-christmas-cases', this.christmasCaseStyle);
     document.body.setAttribute('data-christmas-cases', this.christmasCaseStyle);
+    document.documentElement.setAttribute('data-halloween-cases', this.halloweenCaseStyle);
+    document.body.setAttribute('data-halloween-cases', this.halloweenCaseStyle);
     if (this.elements.christmasCaseStyleSelect) {
       this.elements.christmasCaseStyleSelect.value = this.christmasCaseStyle;
     }
     if (this.elements.settingChristmasCaseStyle) {
       this.elements.settingChristmasCaseStyle.value = this.christmasCaseStyle;
+    }
+    if (this.elements.halloweenCaseStyleSelect) {
+      this.elements.halloweenCaseStyleSelect.value = this.halloweenCaseStyle;
+    }
+    if (this.elements.settingHalloweenCaseStyle) {
+      this.elements.settingHalloweenCaseStyle.value = this.halloweenCaseStyle;
     }
     this.broadcastState();
   }
@@ -347,6 +362,22 @@ class GameController {
     }
     document.documentElement.setAttribute('data-christmas-cases', this.christmasCaseStyle);
     document.body.setAttribute('data-christmas-cases', this.christmasCaseStyle);
+    this.broadcastState();
+  }
+
+  setHalloweenCaseStyle(style) {
+    this.halloweenCaseStyle = style === 'spooky' ? 'spooky' : 'briefcases';
+    try {
+      localStorage.setItem('gander_halloween_case_style', this.halloweenCaseStyle);
+    } catch (e) {}
+    if (this.elements.halloweenCaseStyleSelect) {
+      this.elements.halloweenCaseStyleSelect.value = this.halloweenCaseStyle;
+    }
+    if (this.elements.settingHalloweenCaseStyle) {
+      this.elements.settingHalloweenCaseStyle.value = this.halloweenCaseStyle;
+    }
+    document.documentElement.setAttribute('data-halloween-cases', this.halloweenCaseStyle);
+    document.body.setAttribute('data-halloween-cases', this.halloweenCaseStyle);
     this.broadcastState();
   }
 
@@ -396,6 +427,20 @@ class GameController {
       this.elements.settingChristmasCaseStyle.addEventListener('change', (e) => {
         sounds.playSelect();
         this.setChristmasCaseStyle(e.target.value);
+      });
+    }
+
+    if (this.elements.halloweenCaseStyleSelect) {
+      this.elements.halloweenCaseStyleSelect.addEventListener('change', (e) => {
+        sounds.playSelect();
+        this.setHalloweenCaseStyle(e.target.value);
+      });
+    }
+
+    if (this.elements.settingHalloweenCaseStyle) {
+      this.elements.settingHalloweenCaseStyle.addEventListener('change', (e) => {
+        sounds.playSelect();
+        this.setHalloweenCaseStyle(e.target.value);
       });
     }
 
@@ -717,6 +762,11 @@ class GameController {
       this.christmasCaseStyle = localStorage.getItem('gander_christmas_case_style') || 'briefcases';
     } catch (e) {
       this.christmasCaseStyle = 'briefcases';
+    }
+    try {
+      this.halloweenCaseStyle = localStorage.getItem('gander_halloween_case_style') || 'briefcases';
+    } catch (e) {
+      this.halloweenCaseStyle = 'briefcases';
     }
 
     this.applyBranding();
@@ -1221,6 +1271,7 @@ class GameController {
       activePlayerPeerId: (typeof mobilePeerManager !== 'undefined') ? mobilePeerManager.activePlayerPeerId : null,
       theme: this.theme,
       christmasCaseStyle: this.christmasCaseStyle,
+      halloweenCaseStyle: this.halloweenCaseStyle,
       branding: this.branding
     };
   }

@@ -83,6 +83,10 @@ class SpectatorController {
           document.documentElement.setAttribute('data-christmas-cases', data.state.christmasCaseStyle);
           document.body.setAttribute('data-christmas-cases', data.state.christmasCaseStyle);
         }
+        if (data.state && data.state.halloweenCaseStyle) {
+          document.documentElement.setAttribute('data-halloween-cases', data.state.halloweenCaseStyle);
+          document.body.setAttribute('data-halloween-cases', data.state.halloweenCaseStyle);
+        }
         this.renderState(data.state);
       } else if (data.type === 'SET_AMBIENT') {
         sounds.startAmbient(data.ambient);
@@ -151,6 +155,10 @@ class SpectatorController {
     if (state.christmasCaseStyle) {
       document.documentElement.setAttribute('data-christmas-cases', state.christmasCaseStyle);
       document.body.setAttribute('data-christmas-cases', state.christmasCaseStyle);
+    }
+    if (state.halloweenCaseStyle) {
+      document.documentElement.setAttribute('data-halloween-cases', state.halloweenCaseStyle);
+      document.body.setAttribute('data-halloween-cases', state.halloweenCaseStyle);
     }
 
     if (state.branding) {

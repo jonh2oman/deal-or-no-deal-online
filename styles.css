@@ -436,17 +436,107 @@ html[data-theme="christmas"] {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='10' fill='%23fde68a'/%3E%3Cpath d='M6 17 C6 25, 11 30, 16 30 C21 30, 26 25, 26 17 C24 20, 20 21, 16 21 C12 21, 8 20, 6 17 Z' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='0.8'/%3E%3Cpath d='M7 13 C7 6, 12 3, 18 3 C23 3, 25 8, 25 13 Z' fill='%23dc2626' stroke='%23991b1b' stroke-width='0.8'/%3E%3Crect x='5.5' y='11.5' width='21' height='4' rx='2' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='0.6'/%3E%3Ccircle cx='26' cy='6' r='2.8' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='0.6'/%3E%3Ccircle cx='12.5' cy='16.5' r='1.2' fill='%231e293b'/%3E%3Ccircle cx='19.5' cy='16.5' r='1.2' fill='%231e293b'/%3E%3Ccircle cx='10.5' cy='18.5' r='1.6' fill='%23fca5a5' opacity='0.75'/%3E%3Ccircle cx='21.5' cy='18.5' r='1.6' fill='%23fca5a5' opacity='0.75'/%3E%3Ccircle cx='16' cy='18.5' r='1.8' fill='%23ef4444'/%3E%3Cpath d='M10 20.5 C12 19, 15 19.5, 16 20.5 C17 19.5, 20 19, 22 20.5 C20 22.5, 17.5 22.5, 16 21.5 C14.5 22.5, 12 22.5, 10 20.5 Z' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='0.5'/%3E%3C/svg%3E") 32 32, auto;
 }
 
-/* Christmas-only toolbar/settings controls */
-.christmas-only-control {
+/* Christmas & Halloween toolbar/settings controls */
+.christmas-only-control,
+.halloween-only-control {
   display: none !important;
 }
 
-[data-theme="christmas"] .christmas-only-control {
+[data-theme="christmas"] .christmas-only-control,
+[data-theme="halloween"] .halloween-only-control {
   display: inline-flex !important;
 }
 
-[data-theme="christmas"] .input-group.christmas-only-control {
+[data-theme="christmas"] .input-group.christmas-only-control,
+[data-theme="halloween"] .input-group.halloween-only-control {
   display: flex !important;
+}
+
+/* Halloween Pumpkins & Ghosts Mode */
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened) .chrome-handle-arch,
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened) .chrome-latch,
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened) .corner-bracket,
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened) .rubber-foot {
+  display: none;
+}
+
+/* Odd Cases: Jack-o'-Lantern Pumpkins */
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened):nth-child(odd),
+[data-theme="halloween"][data-halloween-cases="spooky"] .host-case-btn:not(.opened):not(.selected-player):nth-child(odd) {
+  background: radial-gradient(circle at 50% 35%, #fb923c 0%, #ea580c 55%, #9a3412 100%);
+  border: 2px solid #fdba74;
+  border-radius: 42% 42% 46% 46%;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(124, 45, 18, 0.65);
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened):nth-child(odd)::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 16px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border: 1.5px solid #14532d;
+  border-radius: 4px 8px 2px 2px;
+  z-index: 2;
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened):nth-child(odd)::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66%;
+  height: 36px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'%3E%3Cpolygon points='22,22 34,8 40,22' fill='%23fef08a'/%3E%3Cpolygon points='78,22 66,8 60,22' fill='%23fef08a'/%3E%3Cpath d='M24 32 Q50 48 76 32 L68 38 L60 34 L50 40 L40 34 L32 38 Z' fill='%23fde047'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Even Cases: Spooky Glowing Ghosts */
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened):nth-child(even),
+[data-theme="halloween"][data-halloween-cases="spooky"] .host-case-btn:not(.opened):not(.selected-player):nth-child(even) {
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #e0f2fe 60%, #94a3b8 100%);
+  border: 2px solid #e0f2fe;
+  border-radius: 50% 50% 18% 18%;
+  box-shadow: 0 0 22px rgba(224, 242, 254, 0.45), inset 0 -8px 16px rgba(100, 116, 139, 0.35);
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened):nth-child(even)::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58%;
+  height: 30px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 45'%3E%3Cellipse cx='32' cy='18' rx='9' ry='11' fill='%230f172a'/%3E%3Cellipse cx='68' cy='18' rx='9' ry='11' fill='%230f172a'/%3E%3Cellipse cx='50' cy='35' rx='7' ry='8' fill='%230f172a'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened) .case-badge-plate {
+  position: relative;
+  z-index: 3;
+  margin-top: 26px;
+  background: rgba(14, 5, 22, 0.9);
+  border: 1.5px solid #fb923c;
+  border-radius: 10px;
+  padding: 4px 12px;
+}
+
+[data-theme="halloween"][data-halloween-cases="spooky"] .case-card:not(.opened) .case-number {
+  color: #ffffff;
 }
 
 /* Christmas Wrapped Presents Mode */

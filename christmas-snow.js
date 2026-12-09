@@ -1,5 +1,5 @@
 /**
- * Seasonal Stage Effects Engine
+ * Seasonal Stage Effects Engine (GPU-friendly sprite-cached rendering)
  * - christmas: Falling snow, twinkling string lights, and mouse pixie-dust trail
  * - new-years: Rising champagne gold/silver sparkles & occasional firework bursts
  * - halloween: Floating glowing pumpkin embers & purple wisps
@@ -11,6 +11,55 @@
   const NY_COLORS = ['#fde047', '#fbbf24', '#ffffff', '#e2e8f0', '#fef08a'];
   const HALLOWEEN_COLORS = ['#f97316', '#fb923c', '#c084fc', '#fde047', '#ef4444'];
   const BULB_COLORS = ['red', 'gold', 'green', 'blue'];
+
+  function createGlowOrbSprite(color, size = 32) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const half = size / 2;
+    const grad = g.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.3, color);
+    grad.addColorStop(0.65, color + '66');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function createGlowStarSprite(color, size = 40) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const half = size / 2;
+
+    // Soft halo behind star (replaces expensive per-frame shadowBlur)
+    const halo = g.createRadialGradient(half, half, 0, half, half, half);
+    halo.addColorStop(0, color + 'cc');
+    halo.addColorStop(0.45, color + '55');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = halo;
+    g.fillRect(0, 0, size, size);
+
+    // Crisp 4-point star
+    const outer = half * 0.78;
+    const inner = half * 0.18;
+    g.fillStyle = color;
+    g.beginPath();
+    for (let s = 0; s < 8; s++) {
+      const rad = s % 2 === 0 ? outer : inner;
+      const a = (s * Math.PI) / 4;
+      const px = half + Math.cos(a) * rad;
+      const py = half + Math.sin(a) * rad;
+      if (s === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fill();
+    return c;
+  }
 
   class SeasonalEffectsEngine {
     constructor() {
@@ -24,10 +73,30 @@
       this.dust = [];
       this.width = 0;
       this.height = 0;
+      this.orbSprites = new Map();
+      this.starSprites = new Map();
 
       this.handleResize = this.resize.bind(this);
       this.handleMouseMove = this.onMouseMove.bind(this);
       this.loop = this.tick.bind(this);
+    }
+
+    getOrbSprite(color) {
+      let s = this.orbSprites.get(color);
+      if (!s) {
+        s = createGlowOrbSprite(color);
+        this.orbSprites.set(color, s);
+      }
+      return s;
+    }
+
+    getStarSprite(color) {
+      let s = this.starSprites.get(color);
+      if (!s) {
+        s = createGlowStarSprite(color);
+        this.starSprites.set(color, s);
+      }
+      return s;
     }
 
     getActiveSeasonalTheme() {
@@ -175,7 +244,6 @@
         };
       }
 
-      // Rising sparkles (New Year's) or embers (Halloween)
       const palette = this.activeTheme === 'new-years' ? NY_COLORS : HALLOWEEN_COLORS;
       const r = Math.random() * 2.6 + 1.2;
       return {
@@ -220,7 +288,7 @@
         }
       }
 
-      ctx.save();
+      // Draw falling snow / rising sparkles using pre-rendered glow sprites
       for (let i = 0; i < this.flakes.length; i++) {
         const f = this.flakes[i];
         f.phase += f.swayFreq;
@@ -235,17 +303,13 @@
           Object.assign(f, this.createParticle(false));
         }
 
-        ctx.shadowColor = f.color;
-        ctx.shadowBlur = this.activeTheme === 'christmas' ? 4 : 8;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = f.color;
+        const sprite = this.getOrbSprite(f.color);
+        const drawSize = f.r * 3.4;
         ctx.globalAlpha = f.opacity;
-        ctx.fill();
+        ctx.drawImage(sprite, f.x - drawSize * 0.5, f.y - drawSize * 0.5, drawSize, drawSize);
       }
-      ctx.restore();
 
-      // Update and draw pixie dust / firework bursts
+      // Draw pixie dust / firework bursts using pre-rendered star & orb sprites
       for (let i = this.dust.length - 1; i >= 0; i--) {
         const p = this.dust[i];
         p.x += p.vx;
@@ -261,35 +325,14 @@
 
         const alpha = Math.max(0, p.life * (0.75 + 0.25 * Math.sin(p.twinklePhase)));
         const radius = p.r * (0.4 + 0.6 * p.life);
+        const sprite = p.isStar ? this.getStarSprite(p.color) : this.getOrbSprite(p.color);
+        const drawSize = p.isStar ? radius * 6.0 : radius * 4.2;
 
-        ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 14;
-
-        if (p.isStar) {
-          const outer = radius * 2.3;
-          const inner = radius * 0.48;
-          ctx.beginPath();
-          for (let s = 0; s < 8; s++) {
-            const rad = s % 2 === 0 ? outer : inner;
-            const a = (s * Math.PI) / 4;
-            const px = p.x + Math.cos(a) * rad;
-            const py = p.y + Math.sin(a) * rad;
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        ctx.drawImage(sprite, p.x - drawSize * 0.5, p.y - drawSize * 0.5, drawSize, drawSize);
       }
 
+      ctx.globalAlpha = 1;
       this.rafId = requestAnimationFrame(this.loop);
     }
 

@@ -13,16 +13,57 @@ class MobileDealSpectator {
     this.mobileCasesGrid = document.getElementById('mobile-cases-grid');
     this.mobileLowPrizes = document.getElementById('mobile-low-prizes');
     this.mobileHighPrizes = document.getElementById('mobile-high-prizes');
+    this.mobileBoardPrompt = document.getElementById('mobile-board-prompt');
+    this.mobileDealActions = document.getElementById('mobile-deal-actions');
+    this.mobileDealBtn = document.getElementById('mobile-deal-btn');
+    this.mobileNoDealBtn = document.getElementById('mobile-nodeal-btn');
+    this.mobileRevealBanner = document.getElementById('mobile-reveal-banner');
+    this.mobileRevealTitle = document.getElementById('mobile-reveal-title');
+    this.mobileRevealValue = document.getElementById('mobile-reveal-value');
+    this.mobileContinueBtn = document.getElementById('mobile-continue-btn');
+    this.mobileSwapBanner = document.getElementById('mobile-swap-banner');
+    this.mobileKeepBtn = document.getElementById('mobile-keep-btn');
+    this.mobileSwapBtn = document.getElementById('mobile-swap-btn');
+    this.mobileResultBanner = document.getElementById('mobile-result-banner');
+    this.mobileResultTitle = document.getElementById('mobile-result-title');
+    this.mobileResultValue = document.getElementById('mobile-result-value');
 
     this.peer = null;
     this.conn = null;
+    this.lastState = null;
     this.hostId = new URLSearchParams(window.location.search).get('host');
+
+    this.bindControls();
 
     if (this.hostId) {
       this.connectToPeer();
     } else {
       if (this.mobileStatus) this.mobileStatus.textContent = 'NO HOST ID IN URL';
     }
+  }
+
+  bindControls() {
+    if (this.mobileDealBtn) {
+      this.mobileDealBtn.addEventListener('click', () => this.sendPlayerAction('DEAL'));
+    }
+    if (this.mobileNoDealBtn) {
+      this.mobileNoDealBtn.addEventListener('click', () => this.sendPlayerAction('NO_DEAL'));
+    }
+    if (this.mobileContinueBtn) {
+      this.mobileContinueBtn.addEventListener('click', () => this.sendPlayerAction('CONTINUE_REVEAL'));
+    }
+    if (this.mobileKeepBtn) {
+      this.mobileKeepBtn.addEventListener('click', () => this.sendPlayerAction('KEEP_CASE'));
+    }
+    if (this.mobileSwapBtn) {
+      this.mobileSwapBtn.addEventListener('click', () => this.sendPlayerAction('SWAP_CASE'));
+    }
+  }
+
+  sendPlayerAction(action, extra = {}) {
+    if (!this.conn || !this.conn.open) return;
+    if (navigator.vibrate) navigator.vibrate(50);
+    this.conn.send(Object.assign({ type: 'PLAYER_ACTION', action }, extra));
   }
 
   connectToPeer() {
@@ -68,6 +109,8 @@ class MobileDealSpectator {
 
   renderState(state) {
     if (!state) return;
+    this.lastState = state;
+    const canControl = !!state.allowMobilePlayerControl && !!(this.conn && this.conn.open);
 
     if (state.branding && this.clockDisplay) {
       this.clockDisplay.textContent = `🧳 ${state.branding.eventTitle || 'DEAL OR NO DEAL'}`;
@@ -77,22 +120,75 @@ class MobileDealSpectator {
       this.mobileSealedCase.textContent = state.playerCaseNumber ? `#${state.playerCaseNumber}` : 'None Chosen';
     }
 
+    // Banker Offer Banner + Deal / No Deal buttons
     if (state.gameState === 'BANKER_OFFER' && state.offerBroadcasted) {
       if (this.mobileOfferBanner) this.mobileOfferBanner.classList.remove('hidden');
       if (this.mobileOfferAmount && state.offerAmount !== undefined) {
         this.mobileOfferAmount.textContent = `$${Number(state.offerAmount).toLocaleString()}`;
       }
+      if (this.mobileDealActions) {
+        this.mobileDealActions.classList.toggle('hidden', !canControl);
+      }
     } else {
       if (this.mobileOfferBanner) this.mobileOfferBanner.classList.add('hidden');
+      if (this.mobileDealActions) this.mobileDealActions.classList.add('hidden');
+    }
+
+    // Case Reveal Banner + Continue button
+    if (state.revealData) {
+      if (this.mobileRevealBanner) this.mobileRevealBanner.classList.remove('hidden');
+      if (this.mobileRevealTitle) this.mobileRevealTitle.textContent = `BRIEFCASE #${state.revealData.caseNum} REVEALED`;
+      if (this.mobileRevealValue) this.mobileRevealValue.textContent = state.revealData.prizeName || '';
+      if (this.mobileContinueBtn) this.mobileContinueBtn.classList.toggle('hidden', !canControl);
+    } else {
+      if (this.mobileRevealBanner) this.mobileRevealBanner.classList.add('hidden');
+    }
+
+    // Final Swap Banner
+    if (state.gameState === 'FINAL_SWAP' && state.swapData && canControl) {
+      if (this.mobileSwapBanner) this.mobileSwapBanner.classList.remove('hidden');
+      if (this.mobileKeepBtn) this.mobileKeepBtn.textContent = `🔒 KEEP #${state.swapData.playerNum}`;
+      if (this.mobileSwapBtn) this.mobileSwapBtn.textContent = `🔄 SWAP TO #${state.swapData.otherNum}`;
+    } else {
+      if (this.mobileSwapBanner) this.mobileSwapBanner.classList.add('hidden');
+    }
+
+    // Result Banner
+    if (state.gameState === 'GAME_OVER' && state.resultData) {
+      if (this.mobileResultBanner) this.mobileResultBanner.classList.remove('hidden');
+      if (this.mobileResultTitle) this.mobileResultTitle.textContent = state.resultData.title || 'GAME OVER';
+      if (this.mobileResultValue) this.mobileResultValue.textContent = state.resultData.prizeValue || '';
+    } else {
+      if (this.mobileResultBanner) this.mobileResultBanner.classList.add('hidden');
+    }
+
+    if (this.mobileBoardPrompt) {
+      if (canControl && state.gameState === 'SELECT_CASE') {
+        this.mobileBoardPrompt.textContent = '👆 TAP A BRIEFCASE TO CHOOSE YOUR PERSONAL CASE:';
+      } else if (canControl && state.gameState === 'ELIMINATING' && !state.revealData) {
+        this.mobileBoardPrompt.textContent = '👆 TAP AN UNOPENED CASE TO ELIMINATE IT:';
+      } else {
+        this.mobileBoardPrompt.textContent = 'BRIEFCASE BOARD STATUS:';
+      }
     }
 
     // Render Briefcases Grid
     if (this.mobileCasesGrid && Array.isArray(state.cases)) {
       this.mobileCasesGrid.innerHTML = '';
       state.cases.forEach(b => {
-        const btn = document.createElement('div');
-        btn.className = `mobile-case-btn ${b.opened ? 'opened' : ''}`;
-        btn.textContent = `#${b.number}`;
+        const isPlayerCase = b.number === state.playerCaseNumber;
+        const canTap = canControl && !b.opened && !state.revealData && (
+          state.gameState === 'SELECT_CASE' ||
+          (state.gameState === 'ELIMINATING' && !isPlayerCase)
+        );
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mobile-case-btn ${b.opened ? 'opened' : ''} ${isPlayerCase ? 'player-case' : ''} ${canTap ? 'interactive' : ''}`;
+        btn.textContent = isPlayerCase ? `🧳#${b.number}` : `#${b.number}`;
+        btn.disabled = !canTap;
+        if (canTap) {
+          btn.addEventListener('click', () => this.sendPlayerAction('SELECT_CASE', { caseNum: b.number }));
+        }
         this.mobileCasesGrid.appendChild(btn);
       });
     }

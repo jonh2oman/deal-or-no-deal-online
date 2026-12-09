@@ -84,6 +84,7 @@ class GameController {
     this.swapData = null;
     this.resultData = null;
     this.historyStack = [];
+    this.allowMobilePlayerControl = true;
     try {
       this.christmasCaseStyle = localStorage.getItem('gander_christmas_case_style') || 'briefcases';
     } catch (e) {
@@ -124,11 +125,13 @@ class GameController {
           this.broadcastState();
         },
         (data, conn) => {
-          if (data && data.type === 'REQUEST_STATE') {
-            // Send current state back to the requesting connection
+          if (!data) return;
+          if (data.type === 'REQUEST_STATE') {
             if (conn && conn.open) {
               conn.send({ type: 'STATE_UPDATE', state: this.buildState ? this.buildState() : {} });
             }
+          } else if (data.type === 'PLAYER_ACTION') {
+            this.handleMobilePlayerAction(data);
           }
         }
       );
@@ -306,6 +309,7 @@ class GameController {
       ambientSelect: document.getElementById('ambient-select'),
       spectatorBtn: document.getElementById('spectator-btn'),
       resetBuzzersBtn: document.getElementById('reset-buzzers-btn'),
+      allowMobilePlayerToggle: document.getElementById('allow-mobile-player-toggle'),
       undoBtn: document.getElementById('undo-btn'),
       resetBtn: document.getElementById('reset-btn')
     };
@@ -526,6 +530,14 @@ class GameController {
       this.resetGame();
     });
 
+    if (this.elements.allowMobilePlayerToggle) {
+      this.elements.allowMobilePlayerToggle.checked = this.allowMobilePlayerControl;
+      this.elements.allowMobilePlayerToggle.addEventListener('change', (e) => {
+        this.allowMobilePlayerControl = !!e.target.checked;
+        this.broadcastState();
+      });
+    }
+
     if (this.elements.undoBtn) {
       this.elements.undoBtn.addEventListener('click', () => {
         sounds.playSelect();
@@ -671,6 +683,7 @@ class GameController {
     this.dealAccepted = false;
     this.acceptedOfferValue = null;
     this.historyStack = [];
+    this.allowMobilePlayerControl = true;
     this.updateUndoButton();
 
     // Shuffle prizes into 15 cases using Fisher-Yates for a uniform distribution
@@ -1126,6 +1139,40 @@ class GameController {
     this.elements.resultModal.classList.remove('hidden');
   }
 
+  handleMobilePlayerAction(data) {
+    if (!this.allowMobilePlayerControl || !data) return;
+    const action = data.action;
+    if (action === 'SELECT_CASE') {
+      const revealOpen = this.elements.caseRevealModal && !this.elements.caseRevealModal.classList.contains('hidden');
+      if (revealOpen) return;
+      if (this.gameState === 'SELECT_CASE' || this.gameState === 'ELIMINATING') {
+        this.handleCaseClick(parseInt(data.caseNum, 10));
+      }
+    } else if (action === 'CONTINUE_REVEAL') {
+      if (this.elements.continueRevealBtn && this.elements.caseRevealModal && !this.elements.caseRevealModal.classList.contains('hidden')) {
+        this.elements.continueRevealBtn.click();
+      }
+    } else if (action === 'DEAL') {
+      if (this.gameState === 'BANKER_OFFER' && this.offerBroadcasted) {
+        sounds.stopRing();
+        sounds.playDeal();
+        this.handleDealAccepted();
+      }
+    } else if (action === 'NO_DEAL') {
+      if (this.gameState === 'BANKER_OFFER' && this.offerBroadcasted) {
+        sounds.stopRing();
+        sounds.playNoDeal();
+        this.handleNoDealDeclined();
+      }
+    } else if (action === 'KEEP_CASE' || action === 'SWAP_CASE') {
+      if (this.gameState === 'FINAL_SWAP') {
+        sounds.playSelect();
+        if (this.elements.swapModal) this.elements.swapModal.classList.add('hidden');
+        this.finishGameWithReveal(action === 'SWAP_CASE');
+      }
+    }
+  }
+
   buildState() {
     return {
       prizes: this.prizes,
@@ -1142,6 +1189,7 @@ class GameController {
       resultData: this.resultData,
       revealData: this.revealData,
       offerBroadcasted: this.offerBroadcasted,
+      allowMobilePlayerControl: this.allowMobilePlayerControl,
       theme: this.theme,
       christmasCaseStyle: this.christmasCaseStyle,
       branding: this.branding

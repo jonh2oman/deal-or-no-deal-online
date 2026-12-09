@@ -91,7 +91,7 @@ class MobilePeerManager {
           if (this.onFinalSubmitCallback) {
             this.onFinalSubmitCallback(data);
           }
-        } else if (data.type === 'REQUEST_STATE') {
+        } else if (data.type === 'REQUEST_STATE' || data.type === 'PLAYER_ACTION') {
           if (this.onRequestStateCallback) {
             this.onRequestStateCallback(data, conn);
           }

@@ -103,6 +103,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mobile-case-btn.interactive:active {
+      transform: scale(0.94);
+    }
+
+    .mobile-case-btn.player-case {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.5);
     }
 
     .mobile-case-btn.opened {
@@ -110,6 +122,7 @@
       background: #0f172a;
       border-color: #334155;
       text-decoration: line-through;
+      cursor: default;
     }
   </style>
 </head>
@@ -128,6 +141,32 @@
     <div class="mobile-header-box hidden" id="mobile-offer-banner" style="background: rgba(234, 179, 8, 0.25); border-color: #facc15;">
       <div style="font-family: var(--font-display); font-size: 1.1rem; color: #fef08a;">INCOMING BANKER OFFER</div>
       <div style="font-family: var(--font-display); font-size: 2.8rem; font-weight: 900; color: #ffffff;" id="mobile-offer-amount">$0</div>
+      <div id="mobile-deal-actions" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+        <button id="mobile-deal-btn" class="btn btn-primary" style="background:#10b981;border-color:#34d399;padding:12px;font-size:1.1rem;font-weight:900;">🤝 DEAL</button>
+        <button id="mobile-nodeal-btn" class="btn btn-primary" style="background:#ef4444;border-color:#f87171;padding:12px;font-size:1.1rem;font-weight:900;">🚫 NO DEAL</button>
+      </div>
+    </div>
+
+    <!-- Case Reveal Banner -->
+    <div class="mobile-header-box hidden" id="mobile-reveal-banner" style="background: rgba(15, 23, 42, 0.9); border-color: #38bdf8;">
+      <div style="font-size: 0.95rem; color: #94a3b8; font-weight: 700;" id="mobile-reveal-title">BRIEFCASE REVEALED</div>
+      <div style="font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: #fde047; margin: 4px 0;" id="mobile-reveal-value">$0</div>
+      <button id="mobile-continue-btn" class="btn btn-primary hidden" style="margin-top:8px;width:100%;padding:10px;font-weight:800;">CONTINUE ➡️</button>
+    </div>
+
+    <!-- Final Swap Banner -->
+    <div class="mobile-header-box hidden" id="mobile-swap-banner" style="background: rgba(56, 189, 248, 0.18); border-color: #38bdf8;">
+      <div style="font-family: var(--font-display); font-size: 1.15rem; color: #ffffff; font-weight: 800;">FINAL CASE CHOICE</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+        <button id="mobile-keep-btn" class="btn btn-primary" style="padding:12px;font-weight:800;">🔒 KEEP MY CASE</button>
+        <button id="mobile-swap-btn" class="btn btn-secondary" style="padding:12px;font-weight:800;">🔄 SWAP CASE</button>
+      </div>
+    </div>
+
+    <!-- Result Banner -->
+    <div class="mobile-header-box hidden" id="mobile-result-banner" style="background: rgba(16, 185, 129, 0.22); border-color: #34d399;">
+      <div style="font-family: var(--font-display); font-size: 1.2rem; color: #6ee7b7; font-weight: 800;" id="mobile-result-title">CONGRATULATIONS!</div>
+      <div style="font-family: var(--font-display); font-size: 2.4rem; font-weight: 900; color: #ffffff;" id="mobile-result-value">$0</div>
     </div>
 
     <!-- Sealed Case Info -->
@@ -136,7 +175,7 @@
     </div>
 
     <!-- 15 Briefcases Grid -->
-    <div style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: #cbd5e1;">
+    <div style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: #cbd5e1;" id="mobile-board-prompt">
       BRIEFCASE BOARD STATUS:
     </div>
     <div class="mobile-cases-grid" id="mobile-cases-grid">

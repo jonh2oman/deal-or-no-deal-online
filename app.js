@@ -83,6 +83,12 @@ class GameController {
     this.acceptedOfferValue = null;
     this.swapData = null;
     this.resultData = null;
+    this.historyStack = [];
+    try {
+      this.christmasCaseStyle = localStorage.getItem('gander_christmas_case_style') || 'briefcases';
+    } catch (e) {
+      this.christmasCaseStyle = 'briefcases';
+    }
 
     this.broadcast = new BroadcastChannel('gander_deal_broadcast');
     this.broadcast.onmessage = (e) => {
@@ -241,8 +247,17 @@ class GameController {
       adminBtn: document.getElementById('admin-btn'),
       closeAdminBtn: document.getElementById('close-admin-btn'),
       prizeForm: document.getElementById('prize-form'),
+      prizePresetSelect: document.getElementById('prize-preset-select'),
+      loadPresetBtn: document.getElementById('load-preset-btn'),
+      savePresetBtn: document.getElementById('save-preset-btn'),
+      deletePresetBtn: document.getElementById('delete-preset-btn'),
       resetDefaultPrizesBtn: document.getElementById('reset-default-prizes-btn'),
       savePrizesBtn: document.getElementById('save-prizes-btn'),
+      settingSfxVolume: document.getElementById('setting-sfx-volume'),
+      settingAmbientVolume: document.getElementById('setting-ambient-volume'),
+      sfxVolLabel: document.getElementById('sfx-vol-label'),
+      ambientVolLabel: document.getElementById('ambient-vol-label'),
+      testTvAudioBtn: document.getElementById('test-tv-audio-btn'),
 
       bankerModal: document.getElementById('banker-modal'),
       offerTypeBadge: document.getElementById('offer-type-badge'),
@@ -286,9 +301,12 @@ class GameController {
       peekText: document.getElementById('peek-text'),
       peekIcon: document.getElementById('peek-icon'),
       themeSelect: document.getElementById('theme-select'),
+      christmasCaseStyleSelect: document.getElementById('christmas-case-style'),
+      settingChristmasCaseStyle: document.getElementById('setting-christmas-case-style'),
       ambientSelect: document.getElementById('ambient-select'),
       spectatorBtn: document.getElementById('spectator-btn'),
       resetBuzzersBtn: document.getElementById('reset-buzzers-btn'),
+      undoBtn: document.getElementById('undo-btn'),
       resetBtn: document.getElementById('reset-btn')
     };
 
@@ -299,6 +317,30 @@ class GameController {
     this.theme = themeName;
     document.documentElement.setAttribute('data-theme', themeName);
     document.body.setAttribute('data-theme', themeName);
+    document.documentElement.setAttribute('data-christmas-cases', this.christmasCaseStyle);
+    document.body.setAttribute('data-christmas-cases', this.christmasCaseStyle);
+    if (this.elements.christmasCaseStyleSelect) {
+      this.elements.christmasCaseStyleSelect.value = this.christmasCaseStyle;
+    }
+    if (this.elements.settingChristmasCaseStyle) {
+      this.elements.settingChristmasCaseStyle.value = this.christmasCaseStyle;
+    }
+    this.broadcastState();
+  }
+
+  setChristmasCaseStyle(style) {
+    this.christmasCaseStyle = style === 'presents' ? 'presents' : 'briefcases';
+    try {
+      localStorage.setItem('gander_christmas_case_style', this.christmasCaseStyle);
+    } catch (e) {}
+    if (this.elements.christmasCaseStyleSelect) {
+      this.elements.christmasCaseStyleSelect.value = this.christmasCaseStyle;
+    }
+    if (this.elements.settingChristmasCaseStyle) {
+      this.elements.settingChristmasCaseStyle.value = this.christmasCaseStyle;
+    }
+    document.documentElement.setAttribute('data-christmas-cases', this.christmasCaseStyle);
+    document.body.setAttribute('data-christmas-cases', this.christmasCaseStyle);
     this.broadcastState();
   }
 
@@ -334,6 +376,20 @@ class GameController {
       this.elements.themeSelect.addEventListener('change', (e) => {
         sounds.playSelect();
         this.setTheme(e.target.value);
+      });
+    }
+
+    if (this.elements.christmasCaseStyleSelect) {
+      this.elements.christmasCaseStyleSelect.addEventListener('change', (e) => {
+        sounds.playSelect();
+        this.setChristmasCaseStyle(e.target.value);
+      });
+    }
+
+    if (this.elements.settingChristmasCaseStyle) {
+      this.elements.settingChristmasCaseStyle.addEventListener('change', (e) => {
+        sounds.playSelect();
+        this.setChristmasCaseStyle(e.target.value);
       });
     }
 
@@ -470,6 +526,59 @@ class GameController {
       this.resetGame();
     });
 
+    if (this.elements.undoBtn) {
+      this.elements.undoBtn.addEventListener('click', () => {
+        sounds.playSelect();
+        this.undoLastAction();
+      });
+    }
+
+    if (this.elements.loadPresetBtn) {
+      this.elements.loadPresetBtn.addEventListener('click', () => {
+        sounds.playSelect();
+        this.loadSelectedPreset();
+      });
+    }
+
+    if (this.elements.savePresetBtn) {
+      this.elements.savePresetBtn.addEventListener('click', () => {
+        sounds.playSelect();
+        this.saveCurrentAsPreset();
+      });
+    }
+
+    if (this.elements.deletePresetBtn) {
+      this.elements.deletePresetBtn.addEventListener('click', () => {
+        sounds.playSelect();
+        this.deleteSelectedPreset();
+      });
+    }
+
+    if (this.elements.settingSfxVolume) {
+      this.elements.settingSfxVolume.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10) / 100;
+        if (this.elements.sfxVolLabel) this.elements.sfxVolLabel.textContent = `${e.target.value}%`;
+        if (sounds.setSfxVolume) sounds.setSfxVolume(val);
+        if (this.broadcast) this.broadcast.postMessage({ type: 'SET_VOLUMES', sfx: val, ambient: sounds.ambientVolume });
+      });
+    }
+
+    if (this.elements.settingAmbientVolume) {
+      this.elements.settingAmbientVolume.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10) / 100;
+        if (this.elements.ambientVolLabel) this.elements.ambientVolLabel.textContent = `${e.target.value}%`;
+        if (sounds.setAmbientVolume) sounds.setAmbientVolume(val);
+        if (this.broadcast) this.broadcast.postMessage({ type: 'SET_VOLUMES', sfx: sounds.sfxVolume, ambient: val });
+      });
+    }
+
+    if (this.elements.testTvAudioBtn) {
+      this.elements.testTvAudioBtn.addEventListener('click', () => {
+        sounds.playSelect();
+        if (this.broadcast) this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'open' });
+      });
+    }
+
     const qrBtn = document.getElementById('qr-btn');
     const qrModal = document.getElementById('qr-modal');
     const closeQrBtn = document.getElementById('close-qr-btn');
@@ -561,10 +670,15 @@ class GameController {
     this.gameState = 'SELECT_CASE';
     this.dealAccepted = false;
     this.acceptedOfferValue = null;
+    this.historyStack = [];
+    this.updateUndoButton();
 
-    // Shuffle prizes into 15 cases
-    const sortedPrizes = [...this.prizes].sort((a, b) => a.numValue - b.numValue);
-    const shuffledPrizes = [...sortedPrizes].sort(() => Math.random() - 0.5);
+    // Shuffle prizes into 15 cases using Fisher-Yates for a uniform distribution
+    const shuffledPrizes = [...this.prizes];
+    for (let i = shuffledPrizes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledPrizes[i], shuffledPrizes[j]] = [shuffledPrizes[j], shuffledPrizes[i]];
+    }
 
     this.cases = Array.from({ length: 15 }, (_, i) => ({
       number: i + 1,
@@ -574,6 +688,11 @@ class GameController {
 
     this.swapData = null;
     this.resultData = null;
+    try {
+      this.christmasCaseStyle = localStorage.getItem('gander_christmas_case_style') || 'briefcases';
+    } catch (e) {
+      this.christmasCaseStyle = 'briefcases';
+    }
 
     this.applyBranding();
     this.renderPrizeBoards();
@@ -684,11 +803,66 @@ class GameController {
     }
   }
 
+  pushUndoSnapshot() {
+    this.historyStack.push({
+      playerCaseNumber: this.playerCaseNumber,
+      currentRoundIndex: this.currentRoundIndex,
+      casesToOpenThisRound: this.casesToOpenThisRound,
+      casesOpenedThisRound: this.casesOpenedThisRound,
+      gameState: this.gameState,
+      dealAccepted: this.dealAccepted,
+      acceptedOfferValue: this.acceptedOfferValue,
+      openedCaseNums: this.cases.filter(c => c.opened).map(c => c.number),
+      statusHeading: this.elements.statusHeading ? this.elements.statusHeading.textContent : '',
+      statusSubtext: this.elements.statusSubtext ? this.elements.statusSubtext.textContent : ''
+    });
+    this.updateUndoButton();
+  }
+
+  updateUndoButton() {
+    if (this.elements && this.elements.undoBtn) {
+      this.elements.undoBtn.disabled = !this.historyStack || this.historyStack.length === 0;
+    }
+  }
+
+  undoLastAction() {
+    if (!this.historyStack || this.historyStack.length === 0) return;
+    const snap = this.historyStack.pop();
+    sounds.stopRing();
+    this.playerCaseNumber = snap.playerCaseNumber;
+    this.currentRoundIndex = snap.currentRoundIndex;
+    this.casesToOpenThisRound = snap.casesToOpenThisRound;
+    this.casesOpenedThisRound = snap.casesOpenedThisRound;
+    this.gameState = snap.gameState;
+    this.dealAccepted = snap.dealAccepted;
+    this.acceptedOfferValue = snap.acceptedOfferValue;
+    this.pendingNextStep = null;
+    this.revealData = null;
+    this.swapData = null;
+    this.resultData = null;
+
+    const openedSet = new Set(snap.openedCaseNums || []);
+    this.cases.forEach(c => { c.opened = openedSet.has(c.number); });
+
+    if (this.elements.caseRevealModal) this.elements.caseRevealModal.classList.add('hidden');
+    if (this.elements.bankerModal) this.elements.bankerModal.classList.add('hidden');
+    if (this.elements.swapModal) this.elements.swapModal.classList.add('hidden');
+    if (this.elements.resultModal) this.elements.resultModal.classList.add('hidden');
+
+    this.renderBriefcases();
+    this.renderPrizeBoards();
+    this.updatePodium();
+    this.updateStatusBanner(snap.statusHeading, snap.statusSubtext);
+    this.updateUndoButton();
+    this.broadcastState();
+  }
+
   handleCaseClick(caseNum) {
     const targetCase = this.cases.find(c => c.number === caseNum);
     if (!targetCase) return;
 
     if (this.gameState === 'SELECT_CASE') {
+      this.pushUndoSnapshot();
       // Select player's case
       sounds.playSelect();
       this.playerCaseNumber = caseNum;
@@ -708,6 +882,7 @@ class GameController {
       this.broadcastState();
     } else if (this.gameState === 'ELIMINATING') {
       if (caseNum === this.playerCaseNumber || targetCase.opened) return;
+      this.pushUndoSnapshot();
 
       // 1. Play 3D flip animation & opening sound
       sounds.playOpen();
@@ -968,6 +1143,7 @@ class GameController {
       revealData: this.revealData,
       offerBroadcasted: this.offerBroadcasted,
       theme: this.theme,
+      christmasCaseStyle: this.christmasCaseStyle,
       branding: this.branding
     };
   }
@@ -1004,6 +1180,18 @@ class GameController {
       if (this.elements.settingBankerName) this.elements.settingBankerName.value = this.branding.bankerName || "";
       if (this.elements.settingTheme) this.elements.settingTheme.value = this.branding.defaultTheme || this.theme || "runway-blue";
     }
+
+    if (this.elements.settingSfxVolume && typeof sounds.sfxVolume === 'number') {
+      const sfxPct = Math.round(sounds.sfxVolume * 100);
+      this.elements.settingSfxVolume.value = sfxPct;
+      if (this.elements.sfxVolLabel) this.elements.sfxVolLabel.textContent = `${sfxPct}%`;
+    }
+    if (this.elements.settingAmbientVolume && typeof sounds.ambientVolume === 'number') {
+      const ambPct = Math.round(sounds.ambientVolume * 100);
+      this.elements.settingAmbientVolume.value = ambPct;
+      if (this.elements.ambientVolLabel) this.elements.ambientVolLabel.textContent = `${ambPct}%`;
+    }
+    this.populatePrizePresetsDropdown();
 
     this.elements.prizeForm.innerHTML = this.prizes.map((p, idx) => `
       <div class="prize-input-row">
@@ -1044,6 +1232,105 @@ class GameController {
     this.savePrizes(updatedPrizes);
     this.renderPrizeBoards();
     this.closeAdminModal();
+  }
+
+  getPrizePresets() {
+    const defaults = {
+      'Default ($0.25–$50)': JSON.parse(JSON.stringify(DEFAULT_GANDER_PRIZES)),
+      'Christmas Party': [
+        { id: 1, name: "Candy Cane", numValue: 0.50 },
+        { id: 2, name: "Hot Cocoa Packet", numValue: 1.00 },
+        { id: 3, name: "Cozy Socks", numValue: 3.00 },
+        { id: 4, name: "Holiday Mug", numValue: 5.00 },
+        { id: 5, name: "Gingerbread Kit", numValue: 8.00 },
+        { id: 6, name: "$10 Coffee Card", numValue: 10.00 },
+        { id: 7, name: "Movie Night Box", numValue: 12.00 },
+        { id: 8, name: "$15 Gift Card", numValue: 15.00 },
+        { id: 9, name: "Fleece Blanket", numValue: 20.00 },
+        { id: 10, name: "$25 Gift Card", numValue: 25.00 },
+        { id: 11, name: "Board Game", numValue: 30.00 },
+        { id: 12, name: "$40 Dinner Card", numValue: 40.00 },
+        { id: 13, name: "Bluetooth Speaker", numValue: 50.00 },
+        { id: 14, name: "$75 Cash", numValue: 75.00 },
+        { id: 15, name: "Grand Prize: $100 Holiday Cash", numValue: 100.00 }
+      ],
+      'Kids Round': [
+        { id: 1, name: "Sticker Pack", numValue: 0.25 },
+        { id: 2, name: "Lollipop", numValue: 0.50 },
+        { id: 3, name: "Glow Stick", numValue: 1.00 },
+        { id: 4, name: "Bubbles", numValue: 2.00 },
+        { id: 5, name: "Chocolate Bar", numValue: 3.00 },
+        { id: 6, name: "Mini Puzzle", numValue: 4.00 },
+        { id: 7, name: "Slime Kit", numValue: 5.00 },
+        { id: 8, name: "Card Game", numValue: 7.00 },
+        { id: 9, name: "Plush Toy", numValue: 10.00 },
+        { id: 10, name: "$12 Toy Voucher", numValue: 12.00 },
+        { id: 11, name: "Art Set", numValue: 15.00 },
+        { id: 12, name: "LEGO Mini Set", numValue: 20.00 },
+        { id: 13, name: "$25 Arcade Card", numValue: 25.00 },
+        { id: 14, name: "Board Game", numValue: 30.00 },
+        { id: 15, name: "Grand Prize: Giant Mystery Toy", numValue: 50.00 }
+      ]
+    };
+    try {
+      const saved = localStorage.getItem('gander_prize_presets_v1');
+      if (saved) return Object.assign({}, defaults, JSON.parse(saved));
+    } catch (e) {}
+    return defaults;
+  }
+
+  populatePrizePresetsDropdown(selectedName = '') {
+    if (!this.elements.prizePresetSelect) return;
+    const presets = this.getPrizePresets();
+    const names = Object.keys(presets);
+    this.elements.prizePresetSelect.innerHTML = `<option value="">-- Select Prize Preset --</option>` +
+      names.map(n => `<option value="${n}" ${n === selectedName ? 'selected' : ''}>${n}</option>`).join('');
+  }
+
+  loadSelectedPreset() {
+    if (!this.elements.prizePresetSelect) return;
+    const name = this.elements.prizePresetSelect.value;
+    if (!name) return;
+    const presets = this.getPrizePresets();
+    if (!presets[name]) return;
+    this.savePrizes(JSON.parse(JSON.stringify(presets[name])));
+    this.populateAdminForm();
+    this.populatePrizePresetsDropdown(name);
+    this.renderPrizeBoards();
+  }
+
+  saveCurrentAsPreset() {
+    const name = prompt('Enter a name for this prize preset:');
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+    const updatedPrizes = [];
+    const rows = this.elements.prizeForm.querySelectorAll('.prize-input-row');
+    rows.forEach((row, idx) => {
+      const pName = row.querySelector('.name-input').value.trim() || `Prize #${idx + 1}`;
+      const numVal = parseFloat(row.querySelector('.num-input').value) || (idx + 1);
+      updatedPrizes.push({ id: idx + 1, name: pName, numValue: numVal });
+    });
+    const presets = this.getPrizePresets();
+    presets[cleanName] = updatedPrizes;
+    try {
+      localStorage.setItem('gander_prize_presets_v1', JSON.stringify(presets));
+    } catch (e) {}
+    this.populatePrizePresetsDropdown(cleanName);
+  }
+
+  deleteSelectedPreset() {
+    if (!this.elements.prizePresetSelect) return;
+    const name = this.elements.prizePresetSelect.value;
+    if (!name) return;
+    try {
+      const saved = localStorage.getItem('gander_prize_presets_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        delete parsed[name];
+        localStorage.setItem('gander_prize_presets_v1', JSON.stringify(parsed));
+      }
+    } catch (e) {}
+    this.populatePrizePresetsDropdown();
   }
 }
 

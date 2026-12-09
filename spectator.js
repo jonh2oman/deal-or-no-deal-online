@@ -79,9 +79,20 @@ class SpectatorController {
           document.documentElement.setAttribute('data-theme', data.state.theme);
           document.body.setAttribute('data-theme', data.state.theme);
         }
+        if (data.state && data.state.christmasCaseStyle) {
+          document.documentElement.setAttribute('data-christmas-cases', data.state.christmasCaseStyle);
+          document.body.setAttribute('data-christmas-cases', data.state.christmasCaseStyle);
+        }
         this.renderState(data.state);
       } else if (data.type === 'SET_AMBIENT') {
         sounds.startAmbient(data.ambient);
+      } else if (data.type === 'SET_VOLUMES') {
+        if (typeof sounds.setSfxVolume === 'function' && typeof data.sfx === 'number') {
+          sounds.setSfxVolume(data.sfx);
+        }
+        if (typeof sounds.setAmbientVolume === 'function' && typeof data.ambient === 'number') {
+          sounds.setAmbientVolume(data.ambient);
+        }
       } else if (data.type === 'PLAY_SOUND') {
         this.handlePlaySound(data.sound);
       }
@@ -136,6 +147,10 @@ class SpectatorController {
     if (state.theme) {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.body.setAttribute('data-theme', state.theme);
+    }
+    if (state.christmasCaseStyle) {
+      document.documentElement.setAttribute('data-christmas-cases', state.christmasCaseStyle);
+      document.body.setAttribute('data-christmas-cases', state.christmasCaseStyle);
     }
 
     if (state.branding) {
@@ -195,7 +210,6 @@ class SpectatorController {
           <div class="corner-bracket bottom-left"></div>
           <div class="corner-bracket bottom-right"></div>
           <div class="case-badge-plate">
-            <span class="case-tag">GND-${c.number.toString().padStart(2, '0')}</span>
             <span class="case-number">${c.number}</span>
           </div>
           <div class="rubber-foot foot-left"></div>

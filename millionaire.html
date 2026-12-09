@@ -181,6 +181,9 @@
           <option value="neon-cyber">🔮 Neon Cyberpunk</option>
           <option value="emerald-gala">💎 Emerald Gala</option>
           <option value="midnight-amethyst">🌌 Midnight Amethyst</option>
+          <option value="christmas">🎄 Christmas Wonderland</option>
+          <option value="new-years">🎆 New Year's Gala</option>
+          <option value="halloween">🎃 Halloween Spooky</option>
         </select>
 
         <button id="qr-btn" class="tool-btn admin-highlight">
@@ -235,6 +238,12 @@
           <button class="opt-btn" id="opt-d" onclick="millApp.selectOption('D')">D: Option D</button>
         </div>
 
+        <!-- Live Audience Poll Results -->
+        <div id="audience-poll-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.25);border-radius:10px;font-size:0.85rem;color:#e2e8f0;flex-wrap:wrap;">
+          <span id="audience-poll-summary">👥 Audience Poll: A 0% | B 0% | C 0% | D 0% (0 votes)</span>
+          <button id="reset-poll-btn" class="btn btn-secondary" type="button" style="padding:4px 10px;font-size:0.78rem;">🔄 Reset Poll</button>
+        </div>
+
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 12px;">
           <span style="color: #cbd5e1; font-size: 0.95rem;">Host Control:</span>
           <div style="display: flex; gap: 8px;">
@@ -278,6 +287,7 @@
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script src="peer-connection.js"></script>
   <script src="audio.js"></script>
+  <script src="christmas-snow.js"></script>
   <script src="millionaire-app.js"></script>
 </body>
 </html>

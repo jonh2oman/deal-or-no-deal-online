@@ -105,6 +105,7 @@ class JeopardyController {
         (voteData) => {}
       );
       mobilePeerManager.onFinalSubmitCallback = (finalData) => this.handleFinalSubmit(finalData);
+      mobilePeerManager.onBuzzQueueCallback = (queue) => this.renderBuzzQueue(queue);
       mobilePeerManager.setGameInfo("JEOPARDY!", [this.p1Name, this.p2Name, this.p3Name]);
       mobilePeerManager.setMobileTarget('buzzer.html', true);
     }
@@ -368,10 +369,17 @@ class JeopardyController {
     });
   }
 
-  handleMobileBuzz(buzzData) {
+  handleMobileBuzz(buzzData, queue = []) {
     sounds.playBuzzer();
     this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'buzzer' });
-    this.elements.teleprompterClue.textContent = `⚡ ${buzzData.teamName} BUZZED IN! (${buzzData.reactionTime}s)`;
+    this.renderBuzzQueue(queue.length ? queue : [{ teamName: buzzData.teamName, reactionTime: buzzData.reactionTime, rank: 1 }]);
+  }
+
+  renderBuzzQueue(queue) {
+    if (!this.elements.teleprompterClue) return;
+    if (!queue || queue.length === 0) return;
+    const summary = queue.slice(0, 3).map((b, i) => `${i + 1}. ${b.teamName} (${b.reactionTime}s)`).join('  |  ');
+    this.elements.teleprompterClue.textContent = `⚡ BUZZ ORDER: ${summary}`;
   }
 
   renderBoard() {

@@ -261,12 +261,15 @@
           if (data.playersList && Array.isArray(data.playersList)) {
             const container = document.querySelector('.team-select-box');
             if (container) {
-              container.innerHTML = data.playersList.map((pName, idx) => `
-                <button class="team-opt-btn ${idx === 0 ? 'selected' : ''}" onclick="selectPlayer('${pName}', this)">
-                  ${pName}
-                </button>
-              `).join('');
-              selectedTeam = data.playersList[0];
+              container.innerHTML = '';
+              data.playersList.forEach((pName, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `team-opt-btn ${idx === 0 ? 'selected' : ''}`;
+                btn.textContent = pName;
+                btn.addEventListener('click', () => selectPlayer(pName, btn));
+                container.appendChild(btn);
+              });
+              selectedTeam = data.playersList[0] || selectedTeam;
             }
           }
         } else if (data.type === 'BUZZ_WIN') {
@@ -308,6 +311,21 @@
           startTime = Date.now();
         }
       });
+
+      conn.on('close', () => {
+        statusTag.textContent = "DISCONNECTED FROM HOST";
+        statusTag.style.color = "#ef4444";
+      });
+
+      conn.on('error', () => {
+        statusTag.textContent = "CONNECTION ERROR";
+        statusTag.style.color = "#ef4444";
+      });
+    });
+
+    peer.on('error', () => {
+      statusTag.textContent = "UNABLE TO REACH HOST";
+      statusTag.style.color = "#ef4444";
     });
 
     document.getElementById('final-submit-btn').addEventListener('click', () => {

@@ -148,14 +148,19 @@
             if (subText) subText.textContent = "Who is the weakest link? Vote to eliminate!";
             const players = data.playersList || [];
             if (voteGrid && players.length > 0) {
-              voteGrid.innerHTML = `
-                <div style="font-size:0.9rem;color:#94a3b8;font-weight:700;letter-spacing:1px;margin-bottom:6px;text-align:center;">VOTE: WHO IS THE WEAKEST LINK?</div>
-                ${players.map(p => `
-                  <button onclick="castVote('${p}')" style="display:block;width:100%;padding:14px;margin-bottom:8px;font-size:1.1rem;font-weight:800;font-family:inherit;border-radius:10px;border:2px solid #ef4444;background:rgba(239,68,68,0.15);color:#ffffff;cursor:pointer;transition:transform 0.15s ease;">
-                    ❌ ${p}
-                  </button>
-                `).join('')}
-              `;
+              voteGrid.innerHTML = '';
+              const header = document.createElement('div');
+              header.style.cssText = 'font-size:0.9rem;color:#94a3b8;font-weight:700;letter-spacing:1px;margin-bottom:6px;text-align:center;';
+              header.textContent = 'VOTE: WHO IS THE WEAKEST LINK?';
+              voteGrid.appendChild(header);
+
+              players.forEach(p => {
+                const btn = document.createElement('button');
+                btn.style.cssText = 'display:block;width:100%;padding:14px;margin-bottom:8px;font-size:1.1rem;font-weight:800;font-family:inherit;border-radius:10px;border:2px solid #ef4444;background:rgba(239,68,68,0.15);color:#ffffff;cursor:pointer;transition:transform 0.15s ease;';
+                btn.textContent = `❌ ${p}`;
+                btn.addEventListener('click', () => castVote(p));
+                voteGrid.appendChild(btn);
+              });
             }
           }
         } else if (data.type === 'RESET_VOTE' || data.type === 'RESET_VOTES') {

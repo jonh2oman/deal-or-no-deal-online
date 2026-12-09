@@ -20,10 +20,6 @@
     <!-- Header Navigation -->
     <header class="header-glass">
       <div class="brand-group">
-        <div class="flight-badge">
-          <span class="badge-code" id="brand-tag-code">DND-15</span>
-          <span class="badge-icon">✈️</span>
-        </div>
         <div class="brand-titles">
           <h1 id="brand-event-title">DEAL OR NO DEAL</h1>
           <p class="subtitle" id="brand-event-subtitle">Official Stage Control Panel</p>
@@ -40,6 +36,14 @@
           <option value="neon-cyber">🔮 Neon Cyberpunk</option>
           <option value="emerald-gala">💎 Emerald Gala</option>
           <option value="midnight-amethyst">🌌 Midnight Amethyst</option>
+          <option value="christmas">🎄 Christmas Wonderland</option>
+          <option value="new-years">🎆 New Year's Gala</option>
+          <option value="halloween">🎃 Halloween Spooky</option>
+        </select>
+
+        <select id="christmas-case-style" class="tool-btn select-tool christmas-only-control" title="Christmas Case Style">
+          <option value="briefcases">💼 Festive Briefcases</option>
+          <option value="presents">🎁 Wrapped Presents</option>
         </select>
 
         <select id="ambient-select" class="tool-btn select-tool" title="Ambient Stage Soundscape">
@@ -62,6 +66,9 @@
         </button>
         <button id="admin-btn" class="tool-btn admin-highlight" title="Event Settings & Prize Setup">
           <span class="btn-icon">⚙️</span> <span class="btn-text">Settings & Prizes</span>
+        </button>
+        <button id="undo-btn" class="tool-btn" title="Undo Last Case Selection/Reveal" disabled>
+          <span class="btn-icon">↩️</span> <span class="btn-text">Undo</span>
         </button>
         <button id="reset-btn" class="tool-btn danger-light" title="Reset Current Round">
           <span class="btn-icon">🔄</span> <span class="btn-text">Reset Round</span>
@@ -215,16 +222,44 @@
                 <option value="neon-cyber">🔮 Neon Cyberpunk (Synthwave Purple & Pink)</option>
                 <option value="emerald-gala">💎 Emerald Gala (Royal Mint & Teal)</option>
                 <option value="midnight-amethyst">🌌 Midnight Amethyst (Electric Violet)</option>
+                <option value="christmas">🎄 Christmas Wonderland (Pine, Crimson & Snow)</option>
+                <option value="new-years">🎆 New Year's Gala (Midnight & Champagne Gold)</option>
+                <option value="halloween">🎃 Halloween Spooky (Haunted Violet & Pumpkin)</option>
               </select>
+            </div>
+            <div class="input-group christmas-only-control" id="setting-christmas-case-group">
+              <label>Christmas Case Style:</label>
+              <select id="setting-christmas-case-style" class="input-field select-tool">
+                <option value="briefcases">💼 Festive Briefcases (Red & Green Cases)</option>
+                <option value="presents">🎁 Wrapped Presents (6 Wrapping Papers)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>SFX Volume (<span id="sfx-vol-label">80%</span>):</label>
+              <input type="range" id="setting-sfx-volume" min="0" max="100" value="80" class="input-field" style="padding: 6px;">
+            </div>
+            <div class="input-group">
+              <label>Ambient Volume (<span id="ambient-vol-label">50%</span>):</label>
+              <input type="range" id="setting-ambient-volume" min="0" max="100" value="50" class="input-field" style="padding: 6px;">
+            </div>
+            <div class="input-group">
+              <label>Venue PA Audio Check:</label>
+              <button id="test-tv-audio-btn" class="btn btn-secondary" type="button">🔊 Test TV / PA Audio</button>
             </div>
           </div>
         </div>
 
         <!-- Tab Section 2: 15 Game Prizes -->
         <div id="section-prizes" class="settings-tab-section hidden">
-          <div class="admin-actions-bar">
+          <div class="admin-actions-bar" style="flex-wrap: wrap; gap: 8px;">
+            <select id="prize-preset-select" class="input-field select-tool" style="min-width: 190px; flex: 1;">
+              <option value="">-- Select Prize Preset --</option>
+            </select>
+            <button id="load-preset-btn" class="btn btn-secondary" type="button">📂 Load Preset</button>
+            <button id="save-preset-btn" class="btn btn-primary" type="button">💾 Save As Preset</button>
+            <button id="delete-preset-btn" class="btn btn-secondary" type="button">🗑️ Delete</button>
             <button id="reset-default-prizes-btn" class="btn btn-secondary" type="button">
-              <span>🔄</span> Reset Default Prizes
+              <span>🔄</span> Reset Default
             </button>
             <span class="prizes-count-tag">15 Total Prizes</span>
           </div>
@@ -405,6 +440,7 @@
   <script src="audio.js"></script>
   <script src="banker.js"></script>
   <script src="peer-connection.js"></script>
+  <script src="christmas-snow.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

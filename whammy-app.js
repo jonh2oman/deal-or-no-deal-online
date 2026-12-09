@@ -60,10 +60,19 @@ class WhammyController {
 
     if (typeof mobilePeerManager !== 'undefined') {
       mobilePeerManager.initHost((buzzData) => {
-        if (this.isCycling) this.stopBoard();
+        sounds.playBuzzer();
+        if (this.broadcast) this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'buzzer' });
+        if (this.isCycling) {
+          this.stopBoard();
+        } else if (buzzData && buzzData.teamName) {
+          const idx = [this.p1Name, this.p2Name, this.p3Name].findIndex(n => n === buzzData.teamName);
+          if (idx !== -1 && typeof this.setActiveTurn === 'function') {
+            this.setActiveTurn(idx);
+          }
+        }
       }, (voteData) => {});
       mobilePeerManager.setGameInfo("PRESS YOUR LUCK", [this.p1Name, this.p2Name, this.p3Name]);
-      if (typeof mobilePeerManager !== 'undefined') mobilePeerManager.setMobileTarget('buzzer.html', true);
+      mobilePeerManager.setMobileTarget('buzzer.html', true);
     }
   }
 

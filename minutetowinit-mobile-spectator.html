@@ -101,8 +101,21 @@
     <div class="challenge-rules" id="challenge-rules-tv">Shake 8 ping pong balls out of a tissue box strapped to your waist in under 60 seconds without using your hands!</div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script>
     const bc = new BroadcastChannel('minutetowinit_stage_broadcast');
+    const urlParams = new URLSearchParams(window.location.search);
+    const hostPeerId = urlParams.get('host');
+    if (hostPeerId && typeof Peer !== 'undefined') {
+      const peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect(hostPeerId);
+        conn.on('open', () => conn.send({ type: 'REQUEST_STATE' }));
+        conn.on('data', (data) => {
+          if (data && data.type === 'STATE_UPDATE' && data.state) render(data.state);
+        });
+      });
+    }
     function render(state) {
       if (!state) return;
       const clockEl = document.getElementById('clock-display-tv');

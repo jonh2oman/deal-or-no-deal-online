@@ -28,9 +28,17 @@ class MinuteToWinItController {
     this.renderChallenge();
 
     if (typeof mobilePeerManager !== 'undefined') {
-      mobilePeerManager.initHost((buzzData) => {}, (voteData) => {});
+      mobilePeerManager.initHost(
+        () => { sounds.playBuzzer(); },
+        () => {},
+        (data, conn) => {
+          if (data && data.type === 'REQUEST_STATE' && conn && conn.open) {
+            conn.send({ type: 'STATE_UPDATE', state: this.buildState() });
+          }
+        }
+      );
       mobilePeerManager.setGameInfo("MINUTE TO WIN IT", ["CONTESTANT 1"]);
-      mobilePeerManager.setMobileTarget('minutetowinit-mobile-spectator.html', false);
+      mobilePeerManager.setMobileTarget('minutetowinit-mobile-spectator.html', true);
     }
   }
 
@@ -167,20 +175,28 @@ class MinuteToWinItController {
     this.renderClock();
   }
 
-  broadcastState() {
-    if (!this.broadcast) return;
+  buildState() {
     const c = MINUTE_CHALLENGES[this.activeChallengeIdx];
-    const payload = {
+    return {
       timeLeft: this.timeLeft,
       isRunning: this.isRunning,
       lives: this.lives,
       challengeName: c.name,
       challengeRules: c.rules
     };
+  }
+
+  broadcastState() {
+    const payload = this.buildState();
     try {
       localStorage.setItem('minutetowinit_last_state', JSON.stringify(payload));
     } catch (e) {}
-    this.broadcast.postMessage({ type: 'SYNC_MINUTETOWINIT_STATE', state: payload });
+    if (this.broadcast) {
+      this.broadcast.postMessage({ type: 'SYNC_MINUTETOWINIT_STATE', state: payload });
+    }
+    if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.pushStateToAll) {
+      mobilePeerManager.pushStateToAll(payload);
+    }
   }
 }
 

@@ -32,6 +32,7 @@ class WeakestLinkController {
       { id: 5, name: "PLAYER 5", eliminated: false },
       { id: 6, name: "PLAYER 6", eliminated: false }
     ];
+    this.voteCounts = {};
 
     sounds.muted = true;
     this.initDOM();
@@ -40,8 +41,11 @@ class WeakestLinkController {
     this.renderPlayers();
 
     if (typeof mobilePeerManager !== 'undefined') {
-      mobilePeerManager.initHost((buzzData) => {}, (voteData) => {});
-      mobilePeerManager.setGameInfo("THE WEAKEST LINK", this.players.map(p => p.name));
+      mobilePeerManager.initHost(
+        (buzzData) => {},
+        (voteData) => this.handleMobileVote(voteData)
+      );
+      mobilePeerManager.setGameInfo("THE WEAKEST LINK", this.players.filter(p => !p.eliminated).map(p => p.name));
       mobilePeerManager.setMobileTarget('vote.html', true);
     }
   }
@@ -73,7 +77,14 @@ class WeakestLinkController {
   bindEvents() {
     if (this.qrBtn) this.qrBtn.addEventListener('click', () => { if (this.qrModal) this.qrModal.classList.remove('hidden'); });
     if (this.closeQrBtn) this.closeQrBtn.addEventListener('click', () => { if (this.qrModal) this.qrModal.classList.add('hidden'); });
-    if (this.resetBuzzersBtn) this.resetBuzzersBtn.addEventListener('click', () => { if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.resetBuzzers) mobilePeerManager.resetBuzzers(); });
+    if (this.resetBuzzersBtn) this.resetBuzzersBtn.addEventListener('click', () => {
+      this.voteCounts = {};
+      this.renderPlayers();
+      if (typeof mobilePeerManager !== 'undefined') {
+        if (mobilePeerManager.resetVotes) mobilePeerManager.resetVotes();
+        if (mobilePeerManager.resetBuzzers) mobilePeerManager.resetBuzzers();
+      }
+    });
 
     if (this.themeSelect) {
       this.themeSelect.addEventListener('change', (e) => {
@@ -188,9 +199,17 @@ class WeakestLinkController {
     }
   }
 
+  handleMobileVote(voteData) {
+    this.voteCounts = (voteData && voteData.votesByCandidate) ? voteData.votesByCandidate : {};
+    this.renderPlayers();
+  }
+
   toggleElimination(pIdx) {
     sounds.playBuzzer();
     this.players[pIdx].eliminated = !this.players[pIdx].eliminated;
+    if (typeof mobilePeerManager !== 'undefined') {
+      mobilePeerManager.setGameInfo("THE WEAKEST LINK", this.players.filter(p => !p.eliminated).map(p => p.name));
+    }
     this.renderPlayers();
     this.broadcastState();
   }
@@ -210,12 +229,16 @@ class WeakestLinkController {
     if (!this.playersGrid) return;
     this.playersGrid.innerHTML = '';
     this.players.forEach((p, idx) => {
+      const votes = this.voteCounts[p.name] || 0;
       const card = document.createElement('div');
       card.className = `player-card ${p.eliminated ? 'eliminated' : ''}`;
       card.innerHTML = `
         <input type="text" class="team-name-input" value="${p.name}" onchange="weakestLinkApp.updatePlayerName(${idx}, this.value)">
         <div style="font-size: 1.1rem; font-weight: 800; color: ${p.eliminated ? '#ef4444' : '#34d399'}; text-align: center;">
           ${p.eliminated ? '❌ ELIMINATED' : '✅ IN GAME'}
+        </div>
+        <div style="font-size: 0.9rem; font-weight: 700; color: #fbbf24; text-align: center; margin-top: 2px;">
+          🗳️ ${votes} Vote${votes === 1 ? '' : 's'}
         </div>
         <button onclick="weakestLinkApp.toggleElimination(${idx})" class="btn ${p.eliminated ? 'btn-primary' : 'danger-light'}" style="margin-top: 4px;">
           ${p.eliminated ? '🔄 Reinstate' : '❌ Goodbye!'}
@@ -227,6 +250,9 @@ class WeakestLinkController {
 
   updatePlayerName(pIdx, name) {
     this.players[pIdx].name = name;
+    if (typeof mobilePeerManager !== 'undefined') {
+      mobilePeerManager.setGameInfo("THE WEAKEST LINK", this.players.filter(p => !p.eliminated).map(p => p.name));
+    }
     this.broadcastState();
   }
 

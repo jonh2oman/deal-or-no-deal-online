@@ -30,12 +30,17 @@
       justify-content: center;
       padding: 16px 32px;
     }
+    .title-meta .main-title {
+      font-size: 2.8rem;
+      letter-spacing: 3px;
+    }
     .prize-card {
       padding: 12px 16px;
       font-size: 1.1rem;
     }
     .case-number {
-      font-size: 2.8rem;
+      font-size: 4.2rem;
+      line-height: 1;
     }
     .status-content h2 {
       font-size: 1.5rem;
@@ -58,15 +63,52 @@
   <div class="app-container" id="app">
     <!-- Header Navigation (Branding Only, No Controls) -->
     <header class="header-glass">
+      <div class="christmas-header-decor left" aria-hidden="true">
+        <span class="xmas-item">🎄</span>
+        <span class="xmas-item">
+          <svg width="26" height="32" viewBox="0 0 26 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 28V10C18 6.134 14.866 3 11 3C7.134 3 4 6.134 4 10V12" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M18 28V10C18 6.134 14.866 3 11 3C7.134 3 4 6.134 4 10V12" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+          </svg>
+        </span>
+        <span class="xmas-item">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 14C10 10 4 11 3 15C7 17 11 16 14 14Z" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
+            <path d="M14 14C18 10 24 11 25 15C21 17 17 16 14 14Z" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+            <circle cx="14" cy="14" r="2.6" fill="#dc2626"/>
+            <circle cx="11.5" cy="16.5" r="2.2" fill="#ef4444"/>
+            <circle cx="16.5" cy="16.5" r="2.2" fill="#b91c1c"/>
+          </svg>
+        </span>
+        <span class="xmas-item">⭐</span>
+        <span class="xmas-item">🎁</span>
+        <span class="xmas-item">🔔</span>
+      </div>
       <div class="brand-group">
-        <div class="flight-badge">
-          <span class="badge-code" id="brand-tag-code">DND-15</span>
-          <span class="badge-icon">✈️</span>
-        </div>
         <div class="title-meta" style="text-align: center;">
           <h1 class="main-title" id="brand-event-title">DEAL OR NO DEAL</h1>
-          <span class="sub-title" id="brand-event-subtitle">LIVE STAGE GAME SHOW</span>
         </div>
+      </div>
+      <div class="christmas-header-decor right" aria-hidden="true">
+        <span class="xmas-item">🔔</span>
+        <span class="xmas-item">🎁</span>
+        <span class="xmas-item">⭐</span>
+        <span class="xmas-item">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 14C10 10 4 11 3 15C7 17 11 16 14 14Z" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
+            <path d="M14 14C18 10 24 11 25 15C21 17 17 16 14 14Z" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+            <circle cx="14" cy="14" r="2.6" fill="#dc2626"/>
+            <circle cx="11.5" cy="16.5" r="2.2" fill="#ef4444"/>
+            <circle cx="16.5" cy="16.5" r="2.2" fill="#b91c1c"/>
+          </svg>
+        </span>
+        <span class="xmas-item">
+          <svg width="26" height="32" viewBox="0 0 26 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 28V10C8 6.134 11.134 3 15 3C18.866 3 22 6.134 22 10V12" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M8 28V10C8 6.134 11.134 3 15 3C18.866 3 22 6.134 22 10V12" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+          </svg>
+        </span>
+        <span class="xmas-item">🎄</span>
       </div>
     </header>
 
@@ -191,6 +233,7 @@
   <!-- Scripts -->
   <script src="audio.js"></script>
   <script src="banker.js"></script>
+  <script src="christmas-snow.js"></script>
   <script src="spectator.js"></script>
 </body>
 </html>

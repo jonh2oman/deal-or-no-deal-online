@@ -8,6 +8,15 @@ class SoundEngine {
     this.ctx = null;
     this.muted = false;
     this.ringInterval = null;
+    try {
+      const savedSfx = parseFloat(localStorage.getItem('gander_sfx_volume'));
+      const savedAmb = parseFloat(localStorage.getItem('gander_ambient_volume'));
+      this.sfxVolume = Number.isFinite(savedSfx) ? Math.min(1, Math.max(0, savedSfx)) : 0.8;
+      this.ambientVolume = Number.isFinite(savedAmb) ? Math.min(1, Math.max(0, savedAmb)) : 0.5;
+    } catch (e) {
+      this.sfxVolume = 0.8;
+      this.ambientVolume = 0.5;
+    }
 
     // Local MP3 soundboard tracks
     this.mp3Tracks = {
@@ -23,11 +32,27 @@ class SoundEngine {
     // Pre-load audio
     Object.values(this.mp3Tracks).forEach(a => {
       a.preload = 'auto';
+      a.volume = this.sfxVolume;
     });
 
     this.mp3Tracks.ring.loop = true;
     this.ambientNodes = [];
+    this.ambientGainNode = null;
     this.ambientInterval = null;
+  }
+
+  setSfxVolume(val) {
+    this.sfxVolume = Math.min(1, Math.max(0, Number(val) || 0));
+    try { localStorage.setItem('gander_sfx_volume', String(this.sfxVolume)); } catch (e) {}
+    Object.values(this.mp3Tracks).forEach(a => { a.volume = this.sfxVolume; });
+  }
+
+  setAmbientVolume(val) {
+    this.ambientVolume = Math.min(1, Math.max(0, Number(val) || 0));
+    try { localStorage.setItem('gander_ambient_volume', String(this.ambientVolume)); } catch (e) {}
+    if (this.ambientGainNode && this.ctx) {
+      this.ambientGainNode.gain.setValueAtTime(0.08 * this.ambientVolume, this.ctx.currentTime);
+    }
   }
 
   initContext() {
@@ -85,7 +110,8 @@ class SoundEngine {
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(220, now);
 
-      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.setValueAtTime(0.08 * this.ambientVolume, now);
+      this.ambientGainNode = gain;
 
       osc1.connect(filter);
       osc2.connect(filter);

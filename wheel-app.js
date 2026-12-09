@@ -60,9 +60,17 @@ class WheelController {
     this.renderScores();
 
     if (typeof mobilePeerManager !== 'undefined') {
-      mobilePeerManager.initHost((buzzData) => {}, (voteData) => {});
+      mobilePeerManager.initHost(
+        () => { sounds.playBuzzer(); },
+        () => {},
+        (data, conn) => {
+          if (data && data.type === 'REQUEST_STATE' && conn && conn.open) {
+            conn.send({ type: 'STATE_UPDATE', state: this.buildState() });
+          }
+        }
+      );
       mobilePeerManager.setGameInfo("WHEEL OF FORTUNE", [this.p1Name, this.p2Name, this.p3Name]);
-      if (typeof mobilePeerManager !== 'undefined') mobilePeerManager.setMobileTarget('wheel-mobile-spectator.html', false);
+      mobilePeerManager.setMobileTarget('wheel-mobile-spectator.html', true);
     }
   }
 
@@ -423,9 +431,8 @@ class WheelController {
     this.broadcastState();
   }
 
-  broadcastState() {
-    if (!this.broadcast) return;
-    const payload = {
+  buildState() {
+    return {
       category: this.currentCategory,
       phrase: this.currentPhrase,
       revealedLetters: Array.from(this.revealedLetters),
@@ -436,12 +443,22 @@ class WheelController {
       p2RoundScore: this.p2RoundScore,
       p3RoundScore: this.p3RoundScore,
       activeTurn: this.activeTurn,
+      activeSpinValue: this.activeSpinValue,
       angle: this.currentAngle
     };
+  }
+
+  broadcastState() {
+    const payload = this.buildState();
     try {
       localStorage.setItem('wheel_last_state', JSON.stringify(payload));
     } catch (e) {}
-    this.broadcast.postMessage({ type: 'SYNC_WHEEL_STATE', state: payload });
+    if (this.broadcast) {
+      this.broadcast.postMessage({ type: 'SYNC_WHEEL_STATE', state: payload });
+    }
+    if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.pushStateToAll) {
+      mobilePeerManager.pushStateToAll(payload);
+    }
   }
 }
 

@@ -148,8 +148,65 @@
     </div>
   </div>
 
+  <div class="mobile-card" id="audience-vote-card" style="display:none;">
+    <div class="label" id="poll-status-text">👥 ASK THE AUDIENCE: TAP YOUR ANSWER</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" id="poll-btn-grid">
+      <button class="opt-card poll-vote-btn" data-opt="A" style="text-align:center;font-weight:900;cursor:pointer;padding:10px;">A</button>
+      <button class="opt-card poll-vote-btn" data-opt="B" style="text-align:center;font-weight:900;cursor:pointer;padding:10px;">B</button>
+      <button class="opt-card poll-vote-btn" data-opt="C" style="text-align:center;font-weight:900;cursor:pointer;padding:10px;">C</button>
+      <button class="opt-card poll-vote-btn" data-opt="D" style="text-align:center;font-weight:900;cursor:pointer;padding:10px;">D</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script>
     const bc = new BroadcastChannel('millionaire_stage_broadcast');
+    const urlParams = new URLSearchParams(window.location.search);
+    const hostPeerId = urlParams.get('host');
+    let hostConn = null;
+    let hasVotedPoll = false;
+    let lastStep = null;
+
+    const voteCard = document.getElementById('audience-vote-card');
+    const pollStatus = document.getElementById('poll-status-text');
+    const pollBtns = document.querySelectorAll('.poll-vote-btn');
+
+    function resetMobilePoll() {
+      hasVotedPoll = false;
+      if (pollStatus) pollStatus.textContent = '👥 ASK THE AUDIENCE: TAP YOUR ANSWER';
+      pollBtns.forEach(b => { b.disabled = false; b.classList.remove('selected'); });
+    }
+
+    pollBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (hasVotedPoll || !hostConn || !hostConn.open) return;
+        const opt = btn.getAttribute('data-opt');
+        hasVotedPoll = true;
+        btn.classList.add('selected');
+        pollBtns.forEach(b => { b.disabled = true; });
+        if (pollStatus) pollStatus.textContent = `✅ VOTED ${opt}! WAITING FOR NEXT QUESTION`;
+        hostConn.send({ type: 'POLL_VOTE', option: opt });
+      });
+    });
+
+    if (hostPeerId && typeof Peer !== 'undefined') {
+      if (voteCard) voteCard.style.display = 'block';
+      const peer = new Peer();
+      peer.on('open', () => {
+        hostConn = peer.connect(hostPeerId);
+        hostConn.on('open', () => hostConn.send({ type: 'REQUEST_STATE' }));
+        hostConn.on('data', (data) => {
+          if (!data) return;
+          if (data.type === 'STATE_UPDATE' && data.state) {
+            if (lastStep !== null && data.state.step !== lastStep) resetMobilePoll();
+            lastStep = data.state.step;
+            render(data.state);
+          } else if (data.type === 'RESET_POLL') {
+            resetMobilePoll();
+          }
+        });
+      });
+    }
     function render(state) {
       if (!state) return;
       const step = state.step !== undefined ? state.step : 0;

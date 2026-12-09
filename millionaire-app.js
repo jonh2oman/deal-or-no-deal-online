@@ -28,6 +28,7 @@ class MillionaireController {
     this.selectedOption = null;
     this.revealedCorrect = false;
     this.hiddenOptions = new Set();
+    this.pollData = { A: 0, B: 0, C: 0, D: 0, total: 0, pctA: 0, pctB: 0, pctC: 0, pctD: 0 };
 
     sounds.muted = true;
     this.initDOM();
@@ -36,9 +37,22 @@ class MillionaireController {
     this.renderQuestion();
 
     if (typeof mobilePeerManager !== 'undefined') {
-      mobilePeerManager.initHost(() => {}, () => {});
+      mobilePeerManager.initHost(
+        () => { sounds.playBuzzer(); },
+        () => {},
+        (data, conn) => {
+          if (data && data.type === 'REQUEST_STATE' && conn && conn.open) {
+            conn.send({ type: 'STATE_UPDATE', state: this.buildState() });
+          }
+        }
+      );
+      mobilePeerManager.onPollCallback = (pollData) => {
+        this.pollData = pollData;
+        this.renderPoll();
+        this.broadcastState();
+      };
       mobilePeerManager.setGameInfo('WHO WANTS TO BE A MILLIONAIRE', ['CONTESTANT 1']);
-      mobilePeerManager.setMobileTarget('millionaire-mobile-spectator.html', false);
+      mobilePeerManager.setMobileTarget('millionaire-mobile-spectator.html', true);
     }
   }
 
@@ -67,6 +81,8 @@ class MillionaireController {
     this.qrBtn = document.getElementById('qr-btn');
     this.qrModal = document.getElementById('qr-modal');
     this.closeQrBtn = document.getElementById('close-qr-btn');
+    this.audiencePollSummary = document.getElementById('audience-poll-summary');
+    this.resetPollBtn = document.getElementById('reset-poll-btn');
 
     this.soundFxBtns = document.querySelectorAll('.sound-fx-btn');
   }
@@ -152,7 +168,21 @@ class MillionaireController {
       this.askAudienceBtn.addEventListener('click', () => {
         if (this.askAudienceBtn.disabled) return;
         this.askAudienceBtn.disabled = true;
-        alert('Ask the Audience lifeline used! Reveal audience poll results.');
+        if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.resetPoll) {
+          mobilePeerManager.resetPoll();
+        }
+        this.renderPoll();
+        this.broadcastState();
+      });
+    }
+
+    if (this.resetPollBtn) {
+      this.resetPollBtn.addEventListener('click', () => {
+        if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.resetPoll) {
+          mobilePeerManager.resetPoll();
+        }
+        this.pollData = { A: 0, B: 0, C: 0, D: 0, total: 0, pctA: 0, pctB: 0, pctC: 0, pctD: 0 };
+        this.renderPoll();
         this.broadcastState();
       });
     }
@@ -231,10 +261,15 @@ class MillionaireController {
     });
   }
 
-  broadcastState() {
-    if (!this.broadcast) return;
+  renderPoll() {
+    if (!this.audiencePollSummary) return;
+    const p = this.pollData || { pctA: 0, pctB: 0, pctC: 0, pctD: 0, total: 0 };
+    this.audiencePollSummary.textContent = `👥 Audience Poll: A ${p.pctA}% | B ${p.pctB}% | C ${p.pctC}% | D ${p.pctD}% (${p.total} vote${p.total === 1 ? '' : 's'})`;
+  }
+
+  buildState() {
     const q = MILLIONAIRE_QUESTIONS[this.currentStep];
-    const payload = {
+    return {
       step: this.currentStep,
       val: q.val,
       text: q.text,
@@ -242,12 +277,22 @@ class MillionaireController {
       answer: q.answer,
       selectedOption: this.selectedOption,
       revealedCorrect: this.revealedCorrect,
-      hiddenOptions: Array.from(this.hiddenOptions)
+      hiddenOptions: Array.from(this.hiddenOptions),
+      pollData: this.pollData
     };
+  }
+
+  broadcastState() {
+    const payload = this.buildState();
     try {
       localStorage.setItem('millionaire_last_state', JSON.stringify(payload));
     } catch (e) {}
-    this.broadcast.postMessage({ type: 'SYNC_MILLIONAIRE_STATE', state: payload });
+    if (this.broadcast) {
+      this.broadcast.postMessage({ type: 'SYNC_MILLIONAIRE_STATE', state: payload });
+    }
+    if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.pushStateToAll) {
+      mobilePeerManager.pushStateToAll(payload);
+    }
   }
 }
 

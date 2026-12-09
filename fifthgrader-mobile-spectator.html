@@ -136,6 +136,7 @@
     <div class="subject-grid" id="subject-grid-tv"></div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script>
     const SUBJECTS = [
       { grade: "1st Grade", topic: "Animal Science", val: "$1,000" },
@@ -151,6 +152,18 @@
     ];
 
     const bc = new BroadcastChannel('fifthgrader_stage_broadcast');
+    const urlParams = new URLSearchParams(window.location.search);
+    const hostPeerId = urlParams.get('host');
+    if (hostPeerId && typeof Peer !== 'undefined') {
+      const peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect(hostPeerId);
+        conn.on('open', () => conn.send({ type: 'REQUEST_STATE' }));
+        conn.on('data', (data) => {
+          if (data && data.type === 'STATE_UPDATE' && data.state) render(data.state);
+        });
+      });
+    }
     function render(state) {
       if (!state) return;
       

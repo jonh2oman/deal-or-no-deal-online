@@ -32,9 +32,17 @@ class FifthGraderController {
     this.renderQuestion();
 
     if (typeof mobilePeerManager !== 'undefined') {
-      mobilePeerManager.initHost((buzzData) => {}, (voteData) => {});
+      mobilePeerManager.initHost(
+        () => { sounds.playBuzzer(); },
+        () => {},
+        (data, conn) => {
+          if (data && data.type === 'REQUEST_STATE' && conn && conn.open) {
+            conn.send({ type: 'STATE_UPDATE', state: this.buildState() });
+          }
+        }
+      );
       mobilePeerManager.setGameInfo("5TH GRADER", ["CONTESTANT 1"]);
-      mobilePeerManager.setMobileTarget('fifthgrader-mobile-spectator.html', false);
+      mobilePeerManager.setMobileTarget('fifthgrader-mobile-spectator.html', true);
     }
   }
 
@@ -174,10 +182,9 @@ class FifthGraderController {
     }
   }
 
-  broadcastState() {
-    if (!this.broadcast) return;
+  buildState() {
     const s = FIFTH_SUBJECTS[this.currentSubjectIdx];
-    const payload = {
+    return {
       subjectIdx: this.currentSubjectIdx,
       grade: s.grade,
       topic: s.topic,
@@ -189,10 +196,19 @@ class FifthGraderController {
       clearedSubjects: Array.from(this.clearedSubjects),
       droppedOut: this.droppedOut
     };
+  }
+
+  broadcastState() {
+    const payload = this.buildState();
     try {
       localStorage.setItem('fifthgrader_last_state', JSON.stringify(payload));
     } catch (e) {}
-    this.broadcast.postMessage({ type: 'SYNC_FIFTHGRADER_STATE', state: payload });
+    if (this.broadcast) {
+      this.broadcast.postMessage({ type: 'SYNC_FIFTHGRADER_STATE', state: payload });
+    }
+    if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.pushStateToAll) {
+      mobilePeerManager.pushStateToAll(payload);
+    }
   }
 }
 

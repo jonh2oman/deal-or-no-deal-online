@@ -103,6 +103,7 @@ class FeudController {
         (buzzData) => this.handleMobileBuzz(buzzData),
         (voteData) => this.handleMobileVote(voteData)
       );
+      mobilePeerManager.onBuzzQueueCallback = (queue) => this.renderBuzzQueue(queue);
       mobilePeerManager.setGameInfo("FAMILY FEUD", [this.team1Name, this.team2Name]);
       mobilePeerManager.setMobileTarget('buzzer.html', true);
     }
@@ -392,13 +393,17 @@ class FeudController {
     });
   }
 
-  handleMobileBuzz(buzzData) {
+  handleMobileBuzz(buzzData, queue = []) {
     sounds.playBuzzer();
     this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'buzzer' });
     this.triggerStrike(1);
-    if (this.elements.activeQuestionText) {
-      this.elements.activeQuestionText.textContent = `⚡ ${buzzData.teamName} BUZZED IN! (${buzzData.reactionTime}s)`;
-    }
+    this.renderBuzzQueue(queue.length ? queue : [{ teamName: buzzData.teamName, reactionTime: buzzData.reactionTime, rank: 1 }]);
+  }
+
+  renderBuzzQueue(queue) {
+    if (!this.elements.activeQuestionText || !queue || queue.length === 0) return;
+    const summary = queue.slice(0, 3).map((b, i) => `${i + 1}. ${b.teamName} (${b.reactionTime}s)`).join('  |  ');
+    this.elements.activeQuestionText.textContent = `⚡ BUZZ ORDER: ${summary}`;
   }
 
   handleMobileVote(voteData) {

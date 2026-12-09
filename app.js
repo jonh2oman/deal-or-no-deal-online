@@ -24,40 +24,139 @@ const DEFAULT_GANDER_PRIZES = [
 // Elimination targets per round
 const ROUND_TARGETS = [4, 3, 2, 1, 1]; // Round 1: 4, Round 2: 3, Round 3: 2, Round 4: 1, Round 5: 1
 
-const HOST_BANTER = {
-  START: [
-    `"Welcome to Deal or No Deal! Keep your fingers crossed and choose your case wisely."`,
-    `"Pick your personal briefcase! Is it fortune, fame, or a $0.25 prize inside? Let's find out!"`,
-    `"Choose carefully! No pressure, but the entire audience is counting on you!"`,
-    `"Select your lucky case! Trust your instincts!"`
-  ],
-  LOW_REVEAL: [
-    `"BOOM! A low prize is outta here! Great job eliminating that small value!"`,
-    `"Adios tiny prize! The Banker is starting to sweat now!"`,
-    `"Another low value down! Clear skies ahead for a big win!"`,
-    `"Small prize eliminated! The audience is loving this strategy!"`,
-    `"Scratch another small value off the board! We are flying high now!"`
-  ],
-  HIGH_REVEAL: [
-    `"Ouch! That high prize just went up in smoke! Take a deep breath..."`,
-    `"Big prize eliminated! Stay calm and keep focused."`,
-    `"Oof! Look confident and pretend that was all part of your master strategy!"`,
-    `"A high value is gone, but stay calm—there are still big prizes on the board!"`
-  ],
-  BANKER_CALL: [
-    `"Ring ring! The Banker is on the line with an offer!"`,
-    `"Incoming offer from the Banker! Hold your breath, folks!"`,
-    `"The Banker is calling! Ask the crowd: Should we take the deal or keep playing?"`,
-    `"The Banker is transmitting an offer! Will it be sky-high?"`
-  ],
-  DEAL_ACCEPTED: [
-    `"DEAL ACCEPTED! Congratulations to our contestant!"`,
-    `"Smart play! Cash locked in! Give a massive hand for our winner!"`
-  ],
-  NO_DECLINED: [
-    `"NO DEAL! Our contestant has nerves of steel! Onward to the next round!"`,
-    `"Refused! The Banker is pulling his hair out while we keep playing!"`
-  ]
+const THEME_HOST_BANTER = {
+  default: {
+    START: [
+      `"Welcome to the stage! Pick your lucky case—no pressure, just the entire room judging your instincts!"`,
+      `"Choose your personal briefcase wisely! Fortune, glory, or $0.25 awaits inside!"`,
+      `"Trust your gut, ignore the hecklers, and lock in that lucky number!"`,
+      `"One case to rule them all! Let's see if your luck is actually awake today!"`
+    ],
+    LOW_REVEAL: [
+      `"BOOM! Tiny prize outta here! The Banker just spilled their coffee!"`,
+      `"Adios pocket change! That's the exact kind of garbage we want off the board!"`,
+      `"Another small value bites the dust! Smooth sailing toward the big money!"`,
+      `"Small prize eliminated! Look at that poker face—pure championship energy!"`,
+      `"Scratch another tiny one off! Now we're cooking with gas!"`
+    ],
+    HIGH_REVEAL: [
+      `"Ouch! That big prize just evaporated... everybody act cool like that was the plan!"`,
+      `"Big prize down! Take a deep breath and blame whoever yelled that number from the crowd!"`,
+      `"Oof! Smile through the pain and pretend you didn't want that one anyway!"`,
+      `"A heavy hitter is gone, but stay sharp—there's still plenty of treasure left on the board!"`
+    ],
+    BANKER_CALL: [
+      `"Ring ring! The Banker is on the line—and they sound nervous!"`,
+      `"Incoming offer! Ask the crowd: are we taking the cash or risking it all?"`,
+      `"The Banker is dialing in! Let's see how badly they want you to walk away!"`,
+      `"Hold your breath, folks—the Banker is transmitting an offer right now!"`
+    ],
+    DEAL_ACCEPTED: [
+      `"DEAL ACCEPTED! Take the money and run before they change their mind!"`,
+      `"Smart play! Cash locked in—give a massive hand for our winner!"`
+    ],
+    NO_DECLINED: [
+      `"NO DEAL! Nerves of absolute steel! Onward to the next round!"`,
+      `"Rejected! The Banker is sweating bullets while we keep this party rolling!"`
+    ]
+  },
+  christmas: {
+    START: [
+      `"Ho ho hold onto your stockings! Pick your lucky case—hope it's not full of coal!"`,
+      `"Santa's checking his list twice, so pick a number that's definitely on the Nice List!"`,
+      `"Is it the Grand Prize or a fruitcake nobody asked for? Lock in your lucky pick!"`,
+      `"Jingle all the way to the podium! Pick your lucky number and let the elves do the rest!"`
+    ],
+    LOW_REVEAL: [
+      `"BOOM! Coal eliminated! Even the Grinch is cheering for that pick!"`,
+      `"Goodbye tiny stocking stuffer! Rudolph's nose is glowing bright now!"`,
+      `"Another lump of coal off the board! Santa's sleigh is riding high tonight!"`,
+      `"Small prize melted like a snowman in July! Great pick!"`,
+      `"Scratch that tiny gift off the list—nothing but big presents left under the tree!"`
+    ],
+    HIGH_REVEAL: [
+      `"Ouch! That big gift just went straight up the chimney! Blame the elves!"`,
+      `"Oof! Santa just dropped a big one off the sleigh—stay jolly and keep rolling!"`,
+      `"Yikes, that hurt more than stepping on a LEGO on Christmas morning!"`,
+      `"A big prize is gone, but keep the holiday spirit alive—there are still goodies on the board!"`
+    ],
+    BANKER_CALL: [
+      `"Jingle ring! The North Pole is calling with a festive offer!"`,
+      `"Incoming transmission from Santa's workshop! Are we taking the cookies or holding out?"`,
+      `"The Banker just checked the Naughty-or-Nice ledger—here comes an offer!"`,
+      `"Hold your eggnog, folks! An offer is sliding down the chimney right now!"`
+    ],
+    DEAL_ACCEPTED: [
+      `"DEAL ACCEPTED! Merry Christmas to you—dash away with that prize!"`,
+      `"Ho ho YES! Smart play—now go buy yourself some extra hot cocoa!"`
+    ],
+    NO_DECLINED: [
+      `"NO DEAL! You've got more nerve than a reindeer on Red Bull! Next round!"`,
+      `"Declined! Even Scrooge is impressed by that holiday bravery!"`
+    ]
+  },
+  halloween: {
+    START: [
+      `"Enter if you dare! Pick your lucky case—watch out for tricks instead of treats!"`,
+      `"Full-size candy bar or a rock like Charlie Brown? Choose your number wisely!"`,
+      `"The ghosts are whispering... trust your spooky instincts and lock in your pick!"`,
+      `"No tricks, all treats! Pick your lucky number before the witching hour hits!"`
+    ],
+    LOW_REVEAL: [
+      `"BOO-YA! A tiny trick prize just vanished into thin air!"`,
+      `"Goodbye toothbrush-from-the-dentist prize! Only the good candy remains!"`,
+      `"Another spooky dud banished to the graveyard! Looking scary good now!"`,
+      `"Small prize exorcised from the board! The spirits are definitely on your side!"`
+    ],
+    HIGH_REVEAL: [
+      `"Eek! A monster prize just got ghosted! Don't look behind you!"`,
+      `"Ouch! That hurt worse than biting into a caramel onion!"`,
+      `"Oof! That big treat just turned into a pumpkin—stay brave and keep hunting!"`,
+      `"A heavy hitter vanished into the mist, but there's still magic in the cauldron!"`
+    ],
+    BANKER_CALL: [
+      `"Creak... the Banker is rising from the crypt with an offer!"`,
+      `"Incoming spooky call! Will you take the treat or risk the trick?"`,
+      `"The spirits have spoken—the Banker is transmitting a chilling offer!"`
+    ],
+    DEAL_ACCEPTED: [
+      `"DEAL ACCEPTED! Smart move—grab the loot and run before midnight!"`,
+      `"Fang-tastic deal! Give a monstrous round of applause for our winner!"`
+    ],
+    NO_DECLINED: [
+      `"NO DEAL! Fearless! Not even a haunted house could rattle this contestant!"`,
+      `"Rejected! The Banker just howled at the moon—onward to the next round!"`
+    ]
+  },
+  'new-years': {
+    START: [
+      `"Pop the bubbly and pick your lucky case—let's ring in a massive win!"`,
+      `"New Year, big luck! Choose your case before the ball drops!"`,
+      `"Will this be champagne wishes or sparkling cider? Lock in your lucky number!"`
+    ],
+    LOW_REVEAL: [
+      `"BOOM! Last year's pocket change is officially history!"`,
+      `"Another tiny prize dropped like the Times Square ball! Cheers to that!"`,
+      `"Small value toasted and gone! Nothing but fireworks ahead!"`
+    ],
+    HIGH_REVEAL: [
+      `"Ouch! That big prize fizzled out like flat champagne—shake it off!"`,
+      `"Oof! That resolution didn't last long—stay sharp, plenty of confetti left!"`,
+      `"Big value gone, but the night is young! Keep the countdown going!"`
+    ],
+    BANKER_CALL: [
+      `"Countdown alert! The Banker is calling with a midnight offer!"`,
+      `"Incoming VIP transmission! Are we cashing out before midnight or letting it ride?"`
+    ],
+    DEAL_ACCEPTED: [
+      `"DEAL ACCEPTED! Happy New Year—pop the confetti for our champion!"`,
+      `"Cheers to that deal! Walking into the new year as a winner!"`
+    ],
+    NO_DECLINED: [
+      `"NO DEAL! Turning up the fireworks—onward to the next round!"`,
+      `"Declined! This contestant is partying straight past midnight!"`
+    ]
+  }
 };
 
 const DEFAULT_BRANDING = {
@@ -349,6 +448,10 @@ class GameController {
     }
     if (typeof mobilePeerManager !== 'undefined' && mobilePeerManager.setTheme) {
       mobilePeerManager.setTheme(themeName);
+    }
+    const banterBank = THEME_HOST_BANTER[themeName] || THEME_HOST_BANTER.default;
+    if (this.elements.hostBanterQuote && banterBank && banterBank.START) {
+      this.elements.hostBanterQuote.textContent = banterBank.START[0];
     }
     this.broadcastState();
   }
@@ -778,7 +881,7 @@ class GameController {
     this.renderBriefcases();
     this.updatePodium();
     const eventName = this.branding ? this.branding.eventTitle : "DEAL OR NO DEAL";
-    this.updateStatusBanner(`WELCOME TO ${eventName.toUpperCase()}`, "Click any briefcase to select your personal case for the flight deck!");
+    this.updateStatusBanner(`WELCOME TO ${eventName.toUpperCase()}`, "Click any briefcase to select your personal case!", 'START');
     this.broadcastState();
   }
 
@@ -873,8 +976,9 @@ class GameController {
     this.elements.statusHeading.textContent = heading;
     this.elements.statusSubtext.textContent = subtext;
 
-    if (banterType && HOST_BANTER[banterType]) {
-      const quotes = HOST_BANTER[banterType];
+    const banterBank = THEME_HOST_BANTER[this.theme] || THEME_HOST_BANTER.default;
+    if (banterType && banterBank[banterType]) {
+      const quotes = banterBank[banterType];
       const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
       if (this.elements.hostBanterQuote) {
         this.elements.hostBanterQuote.textContent = randomQuote;
@@ -1164,7 +1268,7 @@ class GameController {
     this.gameState = 'FINAL_SWAP';
     this.swapData = { playerNum: this.playerCaseNumber, otherNum: otherCase.number };
     this.updatePodium();
-    this.updateStatusBanner("THE FINAL FLIGHT CHOICE", "Will you keep your original sealed case or swap with the last remaining case?");
+    this.updateStatusBanner("THE FINAL CHOICE", "Will you keep your original sealed case or swap with the last remaining case?");
 
     this.elements.swapPlayerCaseNum.textContent = `#${this.playerCaseNumber}`;
     this.elements.swapOtherCaseNum.textContent = `#${otherCase.number}`;

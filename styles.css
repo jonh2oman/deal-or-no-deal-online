@@ -735,6 +735,21 @@ html[data-theme="christmas"] {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
 }
 
+[data-theme="christmas"][data-christmas-cases="presents"] .host-case-btn:not(.opened):not(.selected-player) .host-case-num,
+[data-theme="christmas"][data-christmas-cases="presents"] .host-case-btn:not(.opened):not(.selected-player) .host-case-tag {
+  background: rgba(6, 21, 15, 0.92);
+  border: 1.5px solid #fbbf24;
+  border-radius: 8px;
+  padding: 2px 10px;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="christmas"][data-christmas-cases="presents"] .host-case-btn:not(.opened):not(.selected-player) .host-case-tag {
+  color: #fde047;
+  font-size: 0.72rem;
+}
+
 /* Atmospheric Stage Spotlights */
 .stage-spotlight-left, .stage-spotlight-right {
   position: fixed;

@@ -156,8 +156,38 @@ const THEME_HOST_BANTER = {
       `"NO DEAL! Turning up the fireworks—onward to the next round!"`,
       `"Declined! This contestant is partying straight past midnight!"`
     ]
+  },
+  '288-ardent': {
+    START: [
+      `"All hands on deck for 288 Ardent! Pick your lucky case and set sail for the Grand Prize!"`,
+      `"Steady at the helm! Choose your case—let's see what treasure's inside!"`,
+      `"288 Ardent spirit is running high! Lock in your lucky number!"`
+    ],
+    LOW_REVEAL: [
+      `"Splash! Tiny prize overboard! Clear sailing ahead!"`,
+      `"Goodbye bilge-water prize! The crew is loving that pick!"`,
+      `"Another small value sunk! Full steam ahead for the big prize!"`
+    ],
+    HIGH_REVEAL: [
+      `"Man overboard! A big prize just went into the drink—steady the ship!"`,
+      `"Ouch! Rough seas on that pick, but 288 Ardent never backs down!"`,
+      `"A heavy hitter went under, but there's still buried treasure on the board!"`
+    ],
+    BANKER_CALL: [
+      `"Bridge calling! The Banker is hailing us on the radio with an offer!"`,
+      `"Incoming signal for 288 Ardent! Do we drop anchor and take the deal or sail on?"`
+    ],
+    DEAL_ACCEPTED: [
+      `"DEAL ACCEPTED! Bravo Zulu—give a massive cheer for our 288 Ardent champion!"`,
+      `"Anchored in a great win! Way to steer the ship!"`
+    ],
+    NO_DECLINED: [
+      `"NO DEAL! Full speed ahead—this cadet has nerves of steel!"`,
+      `"Refused! Hoist the sails and bring on the next round!"`
+    ]
   }
 };
+THEME_HOST_BANTER['288-ardent-christmas'] = THEME_HOST_BANTER.christmas;
 
 const DEFAULT_BRANDING = {
   eventTitle: "DEAL OR NO DEAL",
@@ -1280,6 +1310,8 @@ class GameController {
   getThemeIcon() {
     const icons = {
       christmas: '🎄',
+      '288-ardent-christmas': '🎄',
+      '288-ardent': '⚓',
       halloween: '🎃',
       'new-years': '🎆',
       'golden-sunset': '🌅',
@@ -1302,7 +1334,7 @@ class GameController {
     const winningCase = didSwap ? otherCase : playerCase;
     const losingCase = didSwap ? playerCase : otherCase;
     const eventName = (this.branding && this.branding.eventTitle) ? this.branding.eventTitle.trim() : 'Deal or No Deal';
-    const itemWord = (this.theme === 'christmas' && this.christmasCaseStyle === 'presents') ? 'Present' : 'Case';
+    const itemWord = ((this.theme === 'christmas' || this.theme === '288-ardent-christmas') && this.christmasCaseStyle === 'presents') ? 'Present' : 'Case';
 
     sounds.playFanfare();
     this.broadcast.postMessage({ type: 'PLAY_SOUND', sound: 'fanfare' });

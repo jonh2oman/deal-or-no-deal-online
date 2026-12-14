@@ -103,7 +103,8 @@
       const htmlTheme = document.documentElement.getAttribute('data-theme');
       const bodyTheme = document.body ? document.body.getAttribute('data-theme') : '';
       const t = bodyTheme || htmlTheme || '';
-      if (t === 'christmas' || t === 'new-years' || t === 'halloween') return t;
+      if (t === 'christmas' || t === '288-ardent-christmas') return 'christmas';
+      if (t === 'new-years' || t === 'halloween') return t;
       return null;
     }
 

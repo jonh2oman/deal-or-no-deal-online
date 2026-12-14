@@ -173,11 +173,12 @@ class SoundEngine {
   }
 
   getActiveTheme() {
-    return (
+    const raw = (
       (document.body && document.body.getAttribute('data-theme')) ||
       document.documentElement.getAttribute('data-theme') ||
       'runway-blue'
     );
+    return raw === '288-ardent-christmas' ? 'christmas' : raw;
   }
 
   playNoteSequence(sequence, waveType = 'triangle', peakGain = 0.22) {

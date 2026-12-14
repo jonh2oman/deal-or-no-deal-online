@@ -221,22 +221,45 @@ html[data-theme="288-ardent-christmas"] {
   background: radial-gradient(ellipse at top, rgba(250, 204, 21, 0.26) 0%, rgba(0, 0, 0, 0) 70%);
 }
 
-/* 288 Ardent Crest Badge in Header */
-.ardent-crest-badge {
-  display: none;
-  height: 52px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+/* 288 Ardent Crest Badge & Nautical Header Lockup */
+.ardent-crest-badge,
+.ardent-header-lockup {
+  display: none !important;
+}
+
+[data-theme="288-ardent"] .spectator-view .main-title,
+[data-theme="288-ardent-christmas"] .spectator-view .main-title {
+  display: none !important;
+}
+
+[data-theme="288-ardent"] .ardent-header-lockup,
+[data-theme="288-ardent-christmas"] .ardent-header-lockup {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
 }
 
 [data-theme="288-ardent"] .ardent-crest-badge,
 [data-theme="288-ardent-christmas"] .ardent-crest-badge {
-  display: inline-block;
+  display: inline-block !important;
+  height: 76px !important;
+  max-height: 76px !important;
+  width: auto !important;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
 }
 
-.spectator-view .ardent-crest-badge {
-  height: 64px;
+.ardent-title-side {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.75rem;
+  font-weight: 900;
+  letter-spacing: 3.5px;
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 45%, #facc15 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  line-height: 1;
 }
 
 /* 288 Ardent Naval Briefcases */

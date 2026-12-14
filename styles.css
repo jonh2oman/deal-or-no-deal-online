@@ -228,8 +228,22 @@ html[data-theme="288-ardent-christmas"] {
 }
 
 [data-theme="288-ardent"] .spectator-view .main-title,
-[data-theme="288-ardent-christmas"] .spectator-view .main-title {
+[data-theme="288-ardent-christmas"] .spectator-view .main-title,
+body.spectator-view[data-theme="288-ardent"] .main-title,
+body.spectator-view[data-theme="288-ardent-christmas"] .main-title {
   display: none !important;
+}
+
+[data-theme="288-ardent"] .spectator-view .header-glass,
+[data-theme="288-ardent-christmas"] .spectator-view .header-glass,
+body.spectator-view[data-theme="288-ardent"] .header-glass,
+body.spectator-view[data-theme="288-ardent-christmas"] .header-glass {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 6px 24px !important;
 }
 
 [data-theme="288-ardent"] .ardent-header-lockup,

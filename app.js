@@ -194,6 +194,7 @@ const DEFAULT_BRANDING = {
   eventSubtitle: "LIVE STAGE GAME SHOW",
   eventTag: "DND-15",
   showEventTag: true,
+  showBoardAverage: true,
   bankerName: "BANKER"
 };
 
@@ -370,6 +371,7 @@ class GameController {
       settingEventSubtitle: document.getElementById('setting-event-subtitle'),
       settingEventTag: document.getElementById('setting-event-tag'),
       settingShowTag: document.getElementById('setting-show-tag'),
+      settingShowBoardAvg: document.getElementById('setting-show-board-avg'),
       settingBankerName: document.getElementById('setting-banker-name'),
       settingTheme: document.getElementById('setting-theme'),
 
@@ -1220,7 +1222,11 @@ class GameController {
     }
 
     this.elements.bankerOfferDisplay.textContent = this.currentOffer.formattedOffer;
-    this.elements.bankerEvMeta.textContent = `Board Average EV: $${this.currentOffer.ev || 0}`;
+    if (this.elements.bankerEvMeta) {
+      const showAvg = !this.branding || this.branding.showBoardAverage !== false;
+      this.elements.bankerEvMeta.textContent = `Board Average EV: $${this.currentOffer.ev || 0}`;
+      this.elements.bankerEvMeta.classList.toggle('hidden', !showAvg);
+    }
 
     this.broadcastState();
   }
@@ -1463,6 +1469,7 @@ class GameController {
       if (this.elements.settingEventSubtitle) this.elements.settingEventSubtitle.value = this.branding.eventSubtitle || "";
       if (this.elements.settingEventTag) this.elements.settingEventTag.value = this.branding.eventTag || "";
       if (this.elements.settingShowTag) this.elements.settingShowTag.checked = this.branding.showEventTag !== false;
+      if (this.elements.settingShowBoardAvg) this.elements.settingShowBoardAvg.checked = this.branding.showBoardAverage !== false;
       if (this.elements.settingBankerName) this.elements.settingBankerName.value = this.branding.bankerName || "";
       if (this.elements.settingTheme) this.elements.settingTheme.value = this.branding.defaultTheme || this.theme || "runway-blue";
     }
@@ -1496,6 +1503,7 @@ class GameController {
       eventSubtitle: this.elements.settingEventSubtitle ? (this.elements.settingEventSubtitle.value.trim() || "LIVE STAGE GAME SHOW") : "LIVE STAGE GAME SHOW",
       eventTag: this.elements.settingEventTag ? (this.elements.settingEventTag.value.trim() || "DND-15") : "DND-15",
       showEventTag: this.elements.settingShowTag ? this.elements.settingShowTag.checked : true,
+      showBoardAverage: this.elements.settingShowBoardAvg ? this.elements.settingShowBoardAvg.checked : true,
       bankerName: this.elements.settingBankerName ? (this.elements.settingBankerName.value.trim() || "BANKER") : "BANKER",
       defaultTheme: updatedTheme
     };

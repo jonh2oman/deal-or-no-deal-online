@@ -303,7 +303,11 @@ class SpectatorController {
         }
 
         this.elements.bankerOfferDisplay.textContent = state.currentOffer.formattedOffer;
-        this.elements.bankerEvMeta.textContent = `Board Average EV: $${state.currentOffer.ev}`;
+        if (this.elements.bankerEvMeta) {
+          const showAvg = !state.branding || state.branding.showBoardAverage !== false;
+          this.elements.bankerEvMeta.textContent = `Board Average EV: $${state.currentOffer.ev}`;
+          this.elements.bankerEvMeta.classList.toggle('hidden', !showAvg);
+        }
         if (this.elements.spectatorAudienceVoteBar) {
           const v = state.audienceVoteData;
           if (v && v.total > 0) {
